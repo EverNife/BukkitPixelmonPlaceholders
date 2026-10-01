@@ -27,11 +27,12 @@ public class ConfigManager {
         loadState();
     }
 
-    /** Re-reads config.yml and Remappings.yml from disk. */
+    /**
+     * Re-reads config.yml and Remappings.yml from disk by opening them again, so a file that no longer
+     * parses is backed up and restarted from the defaults instead of being overwritten with the old values.
+     */
     public static void reload(){
-        mainConfig.reload();
-        remapperConfig.reload();
-        loadState();
+        initialize(pluginData);
     }
 
     private static void loadState(){
