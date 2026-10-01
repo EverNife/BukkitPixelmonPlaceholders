@@ -56,6 +56,10 @@ dependencies {
 
     //Annotations
     compileOnly 'org.jetbrains:annotations:24.0.0'
+
+    //Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.46'
+    annotationProcessor 'org.projectlombok:lombok:1.18.46'
 }
 
 jar {

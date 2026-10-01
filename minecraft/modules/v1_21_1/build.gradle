@@ -152,6 +152,10 @@ dependencies {
 
     // :common is delivered by the :minecraft buildAndMoveJars task as libs/common.jar (flatDir)
     compileOnly name: 'common'
+
+    //Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.46'
+    annotationProcessor 'org.projectlombok:lombok:1.18.46'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
