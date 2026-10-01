@@ -101,6 +101,7 @@ class RemappingsBindTest {
         Config reopened = ConfigFactory.open(tempDir.resolve("Remappings.yml"));
         assertEquals(Arrays.asList("pixelmon_party_size_all"), new ArrayList<>(reopened.getKeys("NormalRemaps")),
                 "the seeded file parses back:\n" + written);
+        assertEquals(2, reopened.getKeys("GlobalRemapper").size(), "the global block is seeded:\n" + written);
         reopened.setValue("PlaceholderRemapperSystem.Enabled", true);
         PlaceholderRemapper.load(reopened);
 

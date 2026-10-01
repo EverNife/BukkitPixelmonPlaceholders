@@ -133,7 +133,7 @@ The plugin creates two files under `plugins/BukkitPixelmonPlaceholders/`:
 ### `Remappings.yml`
 
 Replaces the RESULT of a placeholder with an admin text, once `PlaceholderRemapperSystem.Enabled` is
-`true`. `GlobaRemapper` applies to every placeholder; `NormalRemaps.<prefix>_<key>` and
+`true`. `GlobalRemapper` applies to every placeholder; `NormalRemaps.<prefix>_<key>` and
 `PokemonSpecificRemaps.<prefix>_party_slot_X_<key>` to one placeholder (the `%` around the key is
 optional). Each entry is the result as the section name and `value` as the replacement.
 

@@ -22,6 +22,8 @@ the server version and publishes the placeholders. Contract changes are listed i
   `Settings.DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON`.
 - **A new `Remappings.yml` seeds its keys without the `%` wrapper** (`pixelmon_party_size_all`); keys written
   as `'%pixelmon_party_size_all%'` keep working, and a file holding them is no longer rewritten.
+- **`GlobaRemapper` in `Remappings.yml` is spelled `GlobalRemapper`.** The old block is no longer read:
+  rename it in an existing file to keep custom global remaps.
 - **Applying `Settings.PAPIPlaceholderPrefix`, or re-enabling the plugin at runtime, requires a server
   restart**: the PlaceholderAPI expansion cannot be unregistered. `/bpp reload` re-reads `config.yml` and
   `Remappings.yml`.

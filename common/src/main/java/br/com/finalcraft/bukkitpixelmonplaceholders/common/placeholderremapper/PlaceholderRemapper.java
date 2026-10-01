@@ -60,7 +60,7 @@ public class PlaceholderRemapper {
         );
 
         List<RemapperData> GLOBAL_REMAPPER = config.getOrSetValueIfAbsent(
-                "GlobaRemapper",
+                "GlobalRemapper",
                 Arrays.asList(
                         new RemapperData("true", "&aTrue"),
                         new RemapperData("false", "&cFalse")
@@ -114,7 +114,7 @@ public class PlaceholderRemapper {
 
         //a file already holding a '%...%' key is never written back, for the same reason: what it
         //lacks stays a default in memory
-        boolean holdsPercentKey = Stream.of("GlobaRemapper", "NormalRemaps", "PokemonSpecificRemaps")
+        boolean holdsPercentKey = Stream.of("GlobalRemapper", "NormalRemaps", "PokemonSpecificRemaps")
                 .flatMap(section -> config.getKeys(section, true).stream())
                 .anyMatch(key -> key.startsWith("%") || key.contains(".%"));
         if (!holdsPercentKey){
