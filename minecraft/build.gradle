@@ -1,0 +1,136 @@
+import org.gradle.process.ExecOperations
+import javax.inject.Inject
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+plugins {
+    alias(libs.plugins.shadow)
+}
+
+// Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured in the root build.
+
+repositories {
+    flatDir { dirs 'libs' } // the *-COMPAT.jar files buildAndMoveJars drops here (gitignored, rebuilt each run)
+}
+
+dependencies {
+    implementation project(':common')
+
+    // Provided at runtime by the server (the EverNifeCore plugin). The minecraft artifact is a
+    // shaded fat jar that already carries the common API, so no separate evernifecore-common here.
+    compileOnly 'br.com.finalcraft:evernifecore-minecraft:3.0.1'
+    compileOnly 'org.spigotmc:spigot-api:26.2-R0.1-SNAPSHOT'
+
+    // Shade every compat jar buildAndMoveJars produced; the loader picks one by class name at runtime.
+    implementation fileTree(dir: 'libs', include: ['*-COMPAT.jar'])
+}
+
+// =====================================================================
+//  Federated Forge compat modules
+//
+//  Each per-version module under modules/ keeps its own Gradle wrapper + Forge toolchain (their
+//  required Gradle versions are mutually incompatible and none runs on this Gradle 9 build). This
+//  task builds :common, drops its jar into each module's flatDir libs/ as common.jar, drives each
+//  module's own gradlew on the JDK that toolchain needs, then copies its *-COMPAT.jar into libs/ so
+//  shadowJar can shade it. Machine JDK locations are centralized here; adjust for a different machine.
+// =====================================================================
+ext.jdk17 = 'C:\\Users\\Petrus\\.jdks\\temurin-17.0.19'
+ext.jdk21 = 'C:\\Users\\Petrus\\.jdks\\temurin-21.0.11'
+
+// module dir -> JAVA_HOME for that module's Gradle daemon. modules/v1_12_2 is not built: it only holds
+// empty parsers (see specs/v1_12_2-support.md).
+ext.compatModules = [
+        'modules/v1_16_5': jdk21, // ForgeGradle 6 on Gradle 8.8, compiles on the Java 8 toolchain
+        'modules/v1_20_2': jdk17, // NeoGradle on Gradle 8.1.1, toolchain 17
+        'modules/v1_21_1': jdk21, // ModDevGradle on Gradle 8.14.3, toolchain 21
+]
+
+def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+
+// Gradle 9 removed Project.exec{}; external processes go through the injected ExecOperations service.
+abstract class ExecHelper {
+    @Inject abstract ExecOperations getExecOperations()
+}
+def execHelper = objects.newInstance(ExecHelper)
+
+def runModuleGradle = { String modPath, String runnerJdk, List<String> extraArgs ->
+    // The wrapper's absolute path: cmd /c does not reliably resolve a bare 'gradlew.bat' by CWD.
+    def wrapper = new File(projectDir, "${modPath}/${isWindows ? 'gradlew.bat' : 'gradlew'}").absolutePath
+    def launcher = isWindows ? ['cmd', '/c', wrapper] : [wrapper]
+    execHelper.execOperations.exec {
+        workingDir new File(projectDir, modPath)
+        commandLine(launcher + extraArgs + ['--no-daemon'])
+        environment 'JAVA_HOME', runnerJdk
+        environment 'PATH', "${runnerJdk}\\bin" + File.pathSeparator + System.getenv('PATH')
+        ignoreExitValue = true
+    }
+}
+
+tasks.register('buildAndMoveJars') {
+    group = 'compat'
+    description = 'Builds every federated compat module on its own JDK and copies its *-COMPAT.jar into libs/.'
+    dependsOn ':common:jar'
+    doLast {
+        file('libs').mkdirs()
+        def commonJar = tasks.getByPath(':common:jar').archiveFile.get().asFile
+
+        compatModules.each { modPath, runnerJdk ->
+            // The modules can't consume :common as a Gradle project across incompatible Gradle versions,
+            // so they read it as a plain jar from their flatDir.
+            def dst = file("${modPath}/libs/common.jar")
+            dst.parentFile.mkdirs()
+            Files.copy(commonJar.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+
+            println "[COMPAT] Building ${modPath} (JAVA_HOME=${runnerJdk})"
+            def result = runModuleGradle(modPath, runnerJdk, ['build'])
+            if (result.exitValue != 0) {
+                throw new GradleException("Compat build FAILED for ${modPath} (exit ${result.exitValue}) - run its gradlew.bat build with JAVA_HOME=${runnerJdk} inside ${modPath} to see the error.")
+            }
+
+            def name = modPath.substring(modPath.lastIndexOf('/') + 1)
+            def built = file("${modPath}/build/libs/${name}-COMPAT.jar")
+            if (!built.exists()) {
+                throw new GradleException("${modPath} built but did not produce ${built} - check the jar task name in its build.gradle.")
+            }
+            Files.copy(built.toPath(), file("libs/${name}-COMPAT.jar").toPath(), StandardCopyOption.REPLACE_EXISTING)
+            println "[COMPAT] -> minecraft/libs/${name}-COMPAT.jar"
+        }
+    }
+}
+
+clean {
+    doLast {
+        delete fileTree(dir: 'libs', include: '*-COMPAT.jar')
+        compatModules.each { modPath, runnerJdk ->
+            println "[COMPAT] Cleaning ${modPath}"
+            runModuleGradle(modPath, runnerJdk, ['clean'])
+            delete "${modPath}/libs/common.jar"
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('buildAndMoveJars')
+}
+
+shadowJar {
+    archiveBaseName.set(rootProject.name)
+    archiveClassifier.set('')
+    // Bundle our own :common module and the compat jars. EverNifeCore stays external (compileOnly).
+}
+
+// Only the shaded jar is deployable; drop the thin jar (it lacks :common) to avoid confusion.
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('shadowJar')
+}
+
+processResources {
+    def pluginVersion = project.version.toString()
+    filesMatching('plugin.yml') {
+        expand version: pluginVersion
+    }
+}

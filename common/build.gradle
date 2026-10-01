@@ -1,0 +1,45 @@
+// Platform-agnostic module: the placeholder registry other plugins read, the remapper, settings,
+// commands and the bootstrap. It must NEVER import Bukkit or Forge types - only the EverNifeCore
+// platform-agnostic API. Published, because sibling plugins read PixelmonPlaceholders.
+//
+// Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured centrally in the
+// root build.gradle.
+
+plugins {
+    id 'maven-publish'
+}
+
+dependencies {
+    // The shared EverNifeCore API, compiled against the RELOCATED view. Provided at runtime by the core.
+    compileOnly 'br.com.finalcraft:evernifecore-common-relocated:3.0.1'
+    compileOnly 'br.com.finalcraft:evernifecore-api-contracts:3.0.1'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+
+    // EverNifeCore's published test engine: platform doubles and the @ECoreTest extension, so a test
+    // can open a Config headless.
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'br.com.finalcraft:evernifecore-common-tests:3.0.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+javadoc {
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+publishing {
+    publications {
+        common(MavenPublication) {
+            artifactId = 'bukkitpixelmonplaceholders-common'
+            from components.java
+        }
+    }
+}

@@ -1,0 +1,7 @@
+name: BukkitPixelmonPlaceholders
+version: ${version}
+author: EverNife
+main: br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.BukkitPixelmonPlaceholdersBukkitPlugin
+depend: [ EverNifeCore ]
+softdepend: [ PlaceholderAPI ]
+api-version: 1.13

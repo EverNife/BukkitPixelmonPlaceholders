@@ -2,17 +2,12 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenCentral()
-        maven { url = 'https://maven.petrus.dev/public' }
     }
-}
-
-plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 rootProject.name = 'BukkitPixelmonPlaceholders'
 
-// Only the plain-Java Commons is a real subproject of this Gradle 9 root.
-// The per-version compat modules keep their own wrappers/Forge toolchains and are federated
-// by the root's buildAndMoveJars task (they cannot run under Gradle 9).
-include ':modules:Commons'
+// The per-version Forge compat modules under minecraft/modules/ are NOT subprojects: each keeps its own
+// Gradle wrapper and Forge toolchain (none of them runs on this Gradle 9 root), and the :minecraft
+// build drives them through its buildAndMoveJars task.
+['common', 'minecraft'].each { if (file(it).directory) include it }
