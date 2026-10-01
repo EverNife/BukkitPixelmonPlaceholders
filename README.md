@@ -9,11 +9,11 @@
 
 Bridge Pixelmon Reforged data into the Bukkit/PlaceholderAPI ecosystem.
 
-BukkitPixelmonPlaceholders is a Bukkit/Spigot plugin (v1.3.1) that exposes Pixelmon Reforged
+BukkitPixelmonPlaceholders is a Bukkit/Spigot plugin (v2.0.1) that exposes Pixelmon Reforged
 data as PlaceholderAPI placeholders. It connects the Forge-based Pixelmon mod with Bukkit
 plugins, giving server admins access to live party data, Pokedex statistics, battle state, and
 detailed per-Pokemon attributes directly inside any PAPI-compatible plugin (scoreboards, chat
-formatters, menus, etc.). It targets hybrid Forge/Bukkit servers (Arclight, Mohist, Crucible)
+formatters, menus, etc.). It targets hybrid Forge/Bukkit servers (Arclight, Mohist)
 running Pixelmon Reforged.
 
 ---
@@ -52,14 +52,15 @@ running Pixelmon Reforged.
   match a set of Boolean filters (egg, shiny, mega, ultrabeast, legendary).
 - **`uncolorfy_` manipulator** - strips color codes from any inner placeholder result (e.g.
   `%pixelmon_uncolorfy_party_slot_1_gender%`).
-- **Placeholder remapper** - `Remappings.yml` lets admins create aliases for any placeholder
-  without restarting the server.
+- **Placeholder remapper** - `Remappings.yml` lets admins replace what a placeholder returns
+  (`true` -> `&aTrue`, `1` -> `One`), applied by `/bpp reload`.
 - **Configurable PAPI prefix** - defaults to `pixelmon`; can be changed to avoid conflicts with
   Neovitalism's PixelmonExtension.
 - **Default value for empty party slots** - configurable fallback returned when a slot has no
   Pokemon (useful for DeluxeMenus and similar plugins that do not handle empty strings well).
-- **Multi-version compat modules** - ships separate adapter jars for MC 1.12.2, 1.16.5, 1.20.2,
-  and 1.21.1; the correct one is loaded automatically at runtime via reflection.
+- **Multi-version compat modules** - ships separate adapter jars for MC 1.16.5, 1.20.x and
+  1.21.1; the correct one is picked at startup. Without Pixelmon, or on another version, the plugin
+  logs a warning and stays up without placeholders (1.12.2: see `specs/v1_12_2-support.md`).
 - **Hot reload** - `/bpp reload` reloads the config without a full server restart.
 - **In-game placeholder browser** - `/bpp list` shows all available placeholders with live
   values and click-to-copy support.
@@ -71,11 +72,11 @@ running Pixelmon Reforged.
 
 | Requirement | Details |
 |---|---|
-| Server platform | Arclight, Mohist, Crucible, or any other Forge/Bukkit hybrid |
-| Minecraft version | 1.12.2, 1.16.5, 1.19.2, 1.20.2, or 1.21.1 (compat module must match the server version) |
+| Server platform | Arclight, Mohist, or any other Forge/Bukkit hybrid |
+| Minecraft version | 1.16.5, 1.20.x, or 1.21.1 (compat module must match the server version) |
 | Pixelmon Reforged | A version compatible with the target MC version |
 | Java runtime | Java 8 or later (plugin bytecode targets Java 8; JDK 21 required to build the v1_21_1 compat module) |
-| EverNifeCore | Required - hard dependency declared in `plugin.yml` |
+| EverNifeCore | 3.x, required - hard dependency declared in `plugin.yml` |
 | PlaceholderAPI | Optional soft dependency - placeholders are only registered when PAPI is present |
 
 ---
@@ -131,9 +132,10 @@ The plugin creates two files under `plugins/BukkitPixelmonPlaceholders/`:
 
 ### `Remappings.yml`
 
-Allows remapping placeholder identifiers at runtime. Any entry here creates an alias that is
-resolved before the default parser runs, enabling short or custom names for built-in
-placeholders without a server restart.
+Replaces the RESULT of a placeholder with an admin text, once `PlaceholderRemapperSystem.Enabled` is
+`true`. `GlobaRemapper` applies to every placeholder; `NormalRemaps.<prefix>_<key>` and
+`PokemonSpecificRemaps.<prefix>_party_slot_X_<key>` to one placeholder (the `%` around the key is
+optional). Each entry is the result as the section name and `value` as the replacement.
 
 ---
 
@@ -238,71 +240,59 @@ Use `/bpp list` in-game to browse all placeholders with live values for your cur
 
 ## Building from Source
 
-The project uses the Gradle wrapper. The recommended JDK is **JDK 25**
-(`C:\Users\Petrus\.jdks\temurin-25.0.3`). Source and target compatibility are set to Java 8.
-
-> The `modules/v1_21_1` compat subproject requires JDK 21 and currently has a hardcoded path
-> (`C:\Program Files\Eclipse Adoptium\jdk-21.0.6.7-hotspot\`) in its `build.gradle`. Adjust
-> this path to match your local JDK 21 installation before building.
-
-**Step 1 - build compat modules and stage jars into `libs/`:**
+The project uses the Gradle wrapper on **JDK 25** (`C:\Users\Petrus\.jdks\temurin-25.0.3`); `common` and
+`minecraft` emit Java 8 bytecode. EverNifeCore 3.x is read from Maven Local.
 
 ```powershell
 $env:JAVA_HOME = "C:\Users\Petrus\.jdks\temurin-25.0.3"
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
-.\gradlew buildAndMoveJars
+.\gradlew build
 ```
 
-**Step 2 - build the final shadow jar:**
+The build drives each compat module under `minecraft/modules/` with its own Gradle wrapper and JDK
+(paths in `minecraft/build.gradle`), after copying the `common` jar into the module's `libs/` as
+`common.jar`; each module needs its Pixelmon jar in its `libs/` (not committed). The resulting
+`*-COMPAT.jar` files land in `minecraft/libs/` and are shaded into the deployable
+`minecraft/build/libs/BukkitPixelmonPlaceholders-<version>.jar`. `clean` cascades into the modules.
 
-```powershell
-.\gradlew shadowJar
-```
-
-The deployable artifact is a **shadow jar** (the default `jar` task is disabled). Output:
-`build/libs/BukkitPixelmonPlaceholders-<version>.jar`. The `buildAndMoveJars` task builds each
-compat subproject with its own Gradle wrapper and copies the resulting `*-COMPAT.jar` into the
-root `libs/` directory, which is then shaded into the final jar.
-
-The `clean` task cascades into each compat subproject and removes all `*-COMPAT.jar` files
-from `libs/`.
+Plugins that read `PixelmonPlaceholders` compile against
+`br.com.finalcraft:bukkitpixelmonplaceholders-common:<version>`, published with
+`.\gradlew :common:publishToMavenLocal`.
 
 ---
 
 ## Architecture
 
-**Entry point:** `br.com.finalcraft.bukkitpixelmonplaceholders.BukkitPixelmonPlaceholders`
-extends `JavaPlugin` and is annotated with `@ECPlugin` (registers bStats ID 16405, SpigotMC
-ID 105174). On enable it initializes config, registers commands via EverNifeCore's
-`FinalCMDManager`, hooks into PAPI when available, and runs `ExternalCompatibilityChecker` to
-warn about known prefix conflicts.
+**Entry point:** `br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.BukkitPixelmonPlaceholdersBukkitPlugin`
+(`@ECPlugin`, bStats ID 16405, SpigotMC ID 105174) implements the shared bootstrap
+`common.BukkitPixelmonPlaceholders`: config, then commands; the Bukkit side then loads the compat module
+for the server version and registers the placeholders, and on the first tick the
+`ExternalCompatibilityChecker` warns about known prefix conflicts.
 
 **Main systems:**
 
 | System | Description |
 |---|---|
-| `config/ConfigManager` | Loads `config.yml` and `Remappings.yml` via EverNifeCore's `Config` |
-| `placeholder/PixelmonPlaceholders` | Holds the two `RegexReplacer` instances (player-level and Pokemon-level) and registers them with PAPI |
-| `commands/CMDCoreCommand` | Main admin command wired through EverNifeCore's `FinalCMDManager` |
-| `integration/ExternalCompatibilityChecker` | Detects Neovitalism's PixelmonExtension and logs a severe warning about prefix conflicts |
-| `modules/Commons` | Shared library: `PixelmonPlaceholderFactory` (abstract, version-dispatched), `BPPSettings`, `PlaceholderRemapper`, `PokemonWrapper`, `RemappableRegexReplacer` |
-| `modules/v1_12_2` | Compat shim for MC 1.12.2 / Pixelmon Reforged on Forge 1.12.2 |
-| `modules/v1_16_5` | Compat shim for MC 1.16.5 - contains the most complete placeholder set |
-| `modules/v1_20_2` | Compat shim for MC 1.20.2 |
-| `modules/v1_21_1` | Compat shim for MC 1.21.1 (requires JDK 21 to compile) |
-
-`PixelmonPlaceholderFactory.create()` resolves the current MC version at runtime and loads
-the matching `PixelmonPlaceholderFactoryImpl` via reflection. Each compat jar must be present
-inside the shadow jar or the plugin will fail at runtime when the first placeholder is evaluated.
+| `common/config/ConfigManager` | Opens `config.yml` and `Remappings.yml` |
+| `common/placeholder/PixelmonPlaceholders` | Holds the two `RegexReplacer` instances (player-level and Pokemon-level) and registers them with PAPI |
+| `common/command/CMDCoreCommand` | `/bpp list` and `/bpp reload` |
+| `common/integration/ExternalCompatibilityChecker` | Detects Neovitalism's PixelmonExtension and logs a severe warning about prefix conflicts |
+| `common/...` | `PixelmonPlaceholderFactory` (the type each module implements), `BPPSettings`, `PlaceholderRemapper`, `PokemonWrapper`, `RemappableRegexReplacer` |
+| `minecraft/factory/PixelmonFactoryLoader` | Picks the compat module for the running Minecraft version |
+| `minecraft/modules/v1_16_5` | Compat module for MC 1.16.5 |
+| `minecraft/modules/v1_20_2` | Compat module for MC 1.20.x |
+| `minecraft/modules/v1_21_1` | Compat module for MC 1.21.1 |
+| `minecraft/modules/v1_12_2` | Unfinished 1.12.2 module, not built - see `specs/v1_12_2-support.md` |
 
 ---
 
 ## Notes / Known Limitations
 
 - **Requires a Forge/Bukkit hybrid server.** Pixelmon Reforged is a Forge mod; this plugin only
-  works on hybrid platforms such as Arclight, Mohist, or Crucible.
+  works on hybrid platforms such as Arclight or Mohist.
 - **Prefix change requires a server restart.** `Settings.PAPIPlaceholderPrefix` is read once at
-  startup; `/bpp reload` does not apply a prefix change.
+  startup; `/bpp reload` does not apply a prefix change. Re-enabling the plugin at runtime also needs a
+  restart, because the PlaceholderAPI expansion cannot be unregistered.
 - **`party_contains_spec_` and `spec_contains_` filter syntax is brittle.** The filter string
   (e.g. `[shiny=true|legendary=false]`) must be formatted exactly or the parser throws a
   `RuntimeException`.

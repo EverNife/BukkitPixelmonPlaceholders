@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.1] - 2026-10-01
+
+Rebuilt on EverNifeCore 3.x: the placeholder registry, the remapper, the settings and the commands live
+in a platform-neutral `common` module, and the Bukkit plugin only picks the Pixelmon compat module for
+the server version and publishes the placeholders. Contract changes are listed in
+[CONTRACT-CHANGES.md](CONTRACT-CHANGES.md).
+
+### Changed
+
+- **Requires EverNifeCore 3.x.**
+- **`PixelmonPlaceholders` moved to `br.com.finalcraft.bukkitpixelmonplaceholders.common.placeholder`**, and
+  its fields are null until the plugin enabled with a compat module. Plugins that read `POKEMON_REPLACER`
+  change the import and compile against `br.com.finalcraft:bukkitpixelmonplaceholders-common:2.0.1`.
+- **A placeholder asked for a player who is not online** answers only the keys that need no player
+  (legendary and mega boss timers, `dex_total_size`); every other key answers
+  `Settings.DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON`.
+- **A new `Remappings.yml` seeds its keys without the `%` wrapper** (`pixelmon_party_size_all`); keys written
+  as `'%pixelmon_party_size_all%'` keep working, and a file holding them is no longer rewritten.
+- **Applying `Settings.PAPIPlaceholderPrefix`, or re-enabling the plugin at runtime, requires a server
+  restart**: the PlaceholderAPI expansion cannot be unregistered. `/bpp reload` re-reads `config.yml` and
+  `Remappings.yml`.
+- **Commands, page bar and command messages follow the EverNifeCore 3.x engine** - see CONTRACT-CHANGES.md.
+
+### Fixed
+
+- **The plugin no longer fails to enable on a server without Pixelmon** or without a compat module for its
+  version: it logs one warning and stays up without placeholders.
+- **Remap keys follow the configured `Settings.PAPIPlaceholderPrefix`**; with any prefix other than
+  `pixelmon` no remap ever matched.
+- **The PixelmonExtension prefix warning is printed once**, not six times.
+
+### Removed
+
+- **The unused `IPartyStorage` and `IStorageProxy` interfaces.**
+- **The 1.12.2 compat module is no longer built**: it never registered a placeholder. It stays in the
+  repository, and finishing it is [specs/v1_12_2-support.md](specs/v1_12_2-support.md).
