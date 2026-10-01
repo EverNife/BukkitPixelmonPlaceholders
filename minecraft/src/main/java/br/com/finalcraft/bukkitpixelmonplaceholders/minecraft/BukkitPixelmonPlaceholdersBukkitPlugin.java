@@ -6,7 +6,7 @@ import br.com.finalcraft.bukkitpixelmonplaceholders.common.placeholder.PixelmonP
 import br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.factory.PixelmonFactoryLoader;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
-import br.com.finalcraft.evernifecore.integration.placeholders.PAPIIntegration;
+import br.com.finalcraft.evernifecore.EverNifeCore;
 import br.com.finalcraft.evernifecore.minecraft.ecplugin.ECBukkitPlugin;
 
 @ECPlugin(
@@ -25,7 +25,7 @@ public class BukkitPixelmonPlaceholdersBukkitPlugin extends ECBukkitPlugin imple
         }
         PixelmonPlaceholders.install(factory);
 
-        if (PAPIIntegration.isPresent()) {
+        if (EverNifeCore.getPlatform().isPluginEnabled("PlaceholderAPI")) {
             pd.getLog().info("Hooking into PlaceholderAPI");
         }
         PixelmonPlaceholders.registerToPAPI(pd);
