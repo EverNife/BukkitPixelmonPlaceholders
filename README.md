@@ -60,7 +60,8 @@ running Pixelmon Reforged.
   Pokemon (useful for DeluxeMenus and similar plugins that do not handle empty strings well).
 - **Multi-version compat modules** - ships separate adapter jars for MC 1.16.5, 1.20.x and
   1.21.1; the correct one is picked at startup. Without Pixelmon, or on another version, the plugin
-  logs a warning and stays up without placeholders (1.12.2: see `specs/v1_12_2-support.md`).
+  logs a warning and stays up without placeholders. On 1.12.2 the module loads but answers no
+  Pixelmon key yet - see `specs/v1_12_2-support.md`.
 - **Hot reload** - `/bpp reload` reloads the config without a full server restart.
 - **In-game placeholder browser** - `/bpp list` shows all available placeholders with live
   values and click-to-copy support.
@@ -282,7 +283,7 @@ for the server version and registers the placeholders, and on the first tick the
 | `minecraft/modules/v1_16_5` | Compat module for MC 1.16.5 |
 | `minecraft/modules/v1_20_2` | Compat module for MC 1.20.x |
 | `minecraft/modules/v1_21_1` | Compat module for MC 1.21.1 |
-| `minecraft/modules/v1_12_2` | Unfinished 1.12.2 module: built, but it registers no placeholder yet - see `specs/v1_12_2-support.md` |
+| `minecraft/modules/v1_12_2` | Unfinished 1.12.2 module: built and loaded, but its replacers are still empty - see `specs/v1_12_2-support.md` |
 
 ---
 

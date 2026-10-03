@@ -26,8 +26,9 @@ the server version and publishes the placeholders. Contract changes are listed i
   restart**: the PlaceholderAPI expansion cannot be unregistered. `/bpp reload` re-reads `config.yml` and
   `Remappings.yml`.
 - **Commands, page bar and command messages follow the EverNifeCore 3.x engine** - see CONTRACT-CHANGES.md.
-- **The 1.12.2 compat module is built against EverNifeCore 3.x** but still registers no placeholder: a
-  1.12.2 server logs that no compat module covers it. Finishing it is
+- **The 1.12.2 compat module is built against EverNifeCore 3.x and loads on a 1.12.2 server**, with
+  empty replacers: the plugin enables, registers its PlaceholderAPI expansion and logs no compat-module
+  warning, but no Pixelmon key answers yet and `/bpp list` shows an empty page. Finishing it is
   [specs/v1_12_2-support.md](specs/v1_12_2-support.md).
 
 ### Fixed

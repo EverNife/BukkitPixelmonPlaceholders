@@ -7,17 +7,17 @@ criteria are to be written from it.
 
 `minecraft/modules/v1_12_2` is built with the other compat modules (`compatModules` in
 `minecraft/build.gradle`: anatawa12 ForgeGradle 2.3 on Gradle 4.10.3, JDK 8) and compiles against
-EverNifeCore 3.x and the `:common` jar. It holds two empty replacers,
-`minecraft.compat.v1_12_R1.reforged.parsers.PlayerParserImpl` and `PixelmonParserImpl`, and no
-`factory.PixelmonPlaceholderFactoryImpl`, so on a 1.12.2 server the loader still logs that no compat
-module covers `v1_12_R1` and registers no placeholder.
+EverNifeCore 3.x and the `:common` jar. Its `factory.PixelmonPlaceholderFactoryImpl` hands out two
+empty replacers, `minecraft.compat.v1_12_R1.reforged.parsers.PlayerParserImpl` and `PixelmonParserImpl`:
+on a 1.12.2 server the loader picks the module, the PlaceholderAPI expansion is registered, and no
+Pixelmon key answers yet (`/bpp list` shows an empty page).
 
 ## Goal
 
 Get the 1.12.2 module as close as possible to what the 1.16.5, 1.20.x and 1.21.1 modules offer, in the
 same shape as they are written: the same keys and descriptions wherever Pixelmon Reforged 8.x has the
-data, the `party_slot_{slotNumber}_{pokemonPlaceholder}` manipulator, the remappable replacers, and a
-`factory.PixelmonPlaceholderFactoryImpl` the loader picks up on `v1_12_R1`.
+data, the `party_slot_{slotNumber}_{pokemonPlaceholder}` manipulator on the existing factory, and the remappable
+replacers.
 
 ## To research before writing the plan
 
