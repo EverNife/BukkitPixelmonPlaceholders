@@ -4,8 +4,7 @@ import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import br.com.finalcraft.evernifecore.playerdata.IPlayerData;
 
 /**
- * Player replacer for Pixelmon Reforged 1.12.2. It registers no key yet, and the module ships no
- * factory, so the plugin still reports this version as unsupported.
+ * Player replacer for Pixelmon Reforged 1.12.2. It registers no key yet.
  */
 public class PlayerParserImpl {
 

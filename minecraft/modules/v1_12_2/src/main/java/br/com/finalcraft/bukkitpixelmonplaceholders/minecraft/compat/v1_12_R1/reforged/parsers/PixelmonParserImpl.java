@@ -3,8 +3,7 @@ package br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_12_R1.r
 import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 
 /**
- * Pokemon replacer for Pixelmon Reforged 1.12.2. It registers no key yet, and the module ships no
- * factory, so the plugin still reports this version as unsupported.
+ * Pokemon replacer for Pixelmon Reforged 1.12.2. It registers no key yet.
  */
 public class PixelmonParserImpl {
 

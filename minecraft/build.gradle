@@ -40,7 +40,7 @@ ext.jdk21 = 'C:\\Users\\Petrus\\.jdks\\temurin-21.0.11'
 
 // module dir -> JAVA_HOME for that module's Gradle daemon.
 ext.compatModules = [
-        'modules/v1_12_2': jdk8,  // anatawa12 ForgeGradle 2.3 on Gradle 4.10.3 (runs on Java 8); no factory yet, see specs/v1_12_2-support.md
+        'modules/v1_12_2': jdk8,  // anatawa12 ForgeGradle 2.3 on Gradle 4.10.3 (runs on Java 8); empty replacers, see specs/v1_12_2-support.md
         'modules/v1_16_5': jdk21, // ForgeGradle 6 on Gradle 8.8, compiles on the Java 8 toolchain
         'modules/v1_20_2': jdk17, // NeoGradle on Gradle 8.1.1, toolchain 17
         'modules/v1_21_1': jdk21, // ModDevGradle on Gradle 8.14.3, toolchain 21
