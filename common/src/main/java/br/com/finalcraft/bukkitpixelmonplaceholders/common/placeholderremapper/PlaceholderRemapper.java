@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Stream;
 
 public class PlaceholderRemapper {
 
@@ -77,14 +76,12 @@ public class PlaceholderRemapper {
         });
 
         //A key is the PAPI token with or without its '%' wrapper, so it carries the configured prefix.
-        //Seeds go without the '%': the YAML writer leaves a '%...%' key unquoted, which no YAML reader
-        //can parse back.
         String prefix = BPPSettings.get().getSettings().getPapiPlaceholderPrefix();
         String normalPrefix = prefix + "_";
         String pokemonSpecificPrefix = prefix + "_party_slot_X_";
 
         if (!config.contains("NormalRemaps")){
-            config.getOrSetValueIfAbsent("NormalRemaps." + normalPrefix + "party_size_all", Arrays.asList(
+            config.getOrSetValueIfAbsent("NormalRemaps.%" + normalPrefix + "party_size_all%", Arrays.asList(
                     new RemapperData("1", "One"),
                     new RemapperData("2", "Two"),
                     new RemapperData("3", "Three"),
@@ -99,11 +96,11 @@ public class PlaceholderRemapper {
         });
 
         if (!config.contains("PokemonSpecificRemaps")){
-            config.getOrSetValueIfAbsent("PokemonSpecificRemaps." + pokemonSpecificPrefix + "is_present", Arrays.asList(
+            config.getOrSetValueIfAbsent("PokemonSpecificRemaps.%" + pokemonSpecificPrefix + "is_present%", Arrays.asList(
                     new RemapperData("true", "&aIs Present"),
                     new RemapperData("false", "&cIs Empty")
             ));
-            config.getOrSetValueIfAbsent("PokemonSpecificRemaps." + pokemonSpecificPrefix + "species", Arrays.asList(
+            config.getOrSetValueIfAbsent("PokemonSpecificRemaps.%" + pokemonSpecificPrefix + "species%", Arrays.asList(
                     new RemapperData("Pikachu", "&aSpecies is Pikachu")
             ));
         }
@@ -112,14 +109,7 @@ public class PlaceholderRemapper {
             POKEMON_SPECIFIC_REMAPS.put(placeholderId(placeholderName, pokemonSpecificPrefix), readRemaps(config, "PokemonSpecificRemaps." + placeholderName));
         });
 
-        //a file already holding a '%...%' key is never written back, for the same reason: what it
-        //lacks stays a default in memory
-        boolean holdsPercentKey = Stream.of("GlobalRemapper", "NormalRemaps", "PokemonSpecificRemaps")
-                .flatMap(section -> config.getKeys(section, true).stream())
-                .anyMatch(key -> key.startsWith("%") || key.contains(".%"));
-        if (!holdsPercentKey){
-            config.saveIfNewSeededDefaults();
-        }
+        config.saveIfNewSeededDefaults();
     }
 
     private static Map<String, RemapperData> readRemaps(Config config, String path){

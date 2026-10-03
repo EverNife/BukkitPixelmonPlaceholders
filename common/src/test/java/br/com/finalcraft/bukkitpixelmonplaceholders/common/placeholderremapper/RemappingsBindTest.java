@@ -16,9 +16,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The files a server already has bind as they are, and what the plugin seeds reads back the same way. */
 @ECoreTest
@@ -99,7 +99,7 @@ class RemappingsBindTest {
         assertFalse(written.contains("valueParsed"), "the derived value never reaches the file:\n" + written);
 
         Config reopened = ConfigFactory.open(tempDir.resolve("Remappings.yml"));
-        assertEquals(Arrays.asList("pixelmon_party_size_all"), new ArrayList<>(reopened.getKeys("NormalRemaps")),
+        assertEquals(Arrays.asList("%pixelmon_party_size_all%"), new ArrayList<>(reopened.getKeys("NormalRemaps")),
                 "the seeded file parses back:\n" + written);
         assertEquals(2, reopened.getKeys("GlobalRemapper").size(), "the global block is seeded:\n" + written);
         reopened.setValue("PlaceholderRemapperSystem.Enabled", true);
@@ -112,18 +112,26 @@ class RemappingsBindTest {
     }
 
     @Test
-    void anInstalledFileIsReadAndNeverRewritten() throws Exception {
+    void anInstalledFileIsCompletedAndItsPercentKeysSurviveTheRoundTrip() throws Exception {
         BPPSettings.load(open("config.yml", ""));
-        //without the PlaceholderRemapperSystem block, so the load has something to seed
+        //without the PlaceholderRemapperSystem block, so the load has something to seed and write back
         Config config = open("Remappings.yml", INSTALLED_REMAPPINGS.replace("PlaceholderRemapperSystem:\n  Enabled: true\n", ""));
-        byte[] before = Files.readAllBytes(tempDir.resolve("Remappings.yml"));
+        config.setValue("NormalRemaps.%pixelmon_party_size_all%.6.value", "Full party");
 
         PlaceholderRemapper.load(config);
 
-        assertArrayEquals(before, Files.readAllBytes(tempDir.resolve("Remappings.yml")),
-                "a file with '%...%' keys is not written back");
-        assertEquals(null, PlaceholderRemapper.getRemapper(PlaceholderRemapper.RemapType.NORMAL, "party_size_all"),
-                "the missing switch reads as its default, off");
+        String written = new String(Files.readAllBytes(tempDir.resolve("Remappings.yml")), StandardCharsets.UTF_8);
+        assertTrue(written.contains("PlaceholderRemapperSystem:"), "the missing switch is seeded into the file:\n" + written);
+
+        Config reopened = ConfigFactory.open(tempDir.resolve("Remappings.yml"));
+        assertEquals(Arrays.asList("%pixelmon_party_slot_X_is_present%", "%pixelmon_party_slot_X_species%"),
+                new ArrayList<>(reopened.getKeys("PokemonSpecificRemaps")), "the rewritten file parses back:\n" + written);
+        reopened.setValue("PlaceholderRemapperSystem.Enabled", true);
+        PlaceholderRemapper.load(reopened);
+
+        assertEquals("Full party", PlaceholderRemapper.getRemapper(PlaceholderRemapper.RemapType.NORMAL, "party_size_all").apply("6"),
+                "the edit made before the write is still there after reopening");
+        assertEquals("§aSpecies is Pikachu", PlaceholderRemapper.getRemapper(PlaceholderRemapper.RemapType.POKEMON_SPECIFIC, "species").apply("Pikachu"));
     }
 
     @Test
