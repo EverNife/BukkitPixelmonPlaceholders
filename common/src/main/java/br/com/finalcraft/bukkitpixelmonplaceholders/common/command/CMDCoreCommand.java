@@ -17,6 +17,7 @@ import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
 import br.com.finalcraft.evernifecore.pageviewer.CachePolicy;
 import br.com.finalcraft.evernifecore.pageviewer.PageViewer;
+import br.com.finalcraft.evernifecore.pageviewer.theme.PageTheme;
 import br.com.finalcraft.evernifecore.placeholder.parser.SimpleParser;
 import br.com.finalcraft.evernifecore.util.FCColorUtil;
 
@@ -80,6 +81,7 @@ public class CMDCoreCommand {
         PageViewer.of(SimpleParser.class)
                 .source(() -> allPossiblePlaceholders)
                 .unlimitedEntries()
+                .theme(PageTheme.none()) //the header below is the whole page chrome, no rule above it
                 .setFormatHeader(
                         EverNifeCore.getPlatform().getChatAdapter().alignCenter("§6 §l[§ePixelmon Placeholders§6§l]§6 §r","§e§m-")
                 )
