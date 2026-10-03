@@ -28,6 +28,9 @@ the server version and publishes the placeholders. Contract changes are listed i
   restart**: the PlaceholderAPI expansion cannot be unregistered. `/bpp reload` re-reads `config.yml` and
   `Remappings.yml`.
 - **Commands, page bar and command messages follow the EverNifeCore 3.x engine** - see CONTRACT-CHANGES.md.
+- **The 1.12.2 compat module is built against EverNifeCore 3.x** but still registers no placeholder: a
+  1.12.2 server logs that no compat module covers it. Finishing it is
+  [specs/v1_12_2-support.md](specs/v1_12_2-support.md).
 
 ### Fixed
 
@@ -40,5 +43,3 @@ the server version and publishes the placeholders. Contract changes are listed i
 ### Removed
 
 - **The unused `IPartyStorage` and `IStorageProxy` interfaces.**
-- **The 1.12.2 compat module is no longer built**: it never registered a placeholder. It stays in the
-  repository, and finishing it is [specs/v1_12_2-support.md](specs/v1_12_2-support.md).

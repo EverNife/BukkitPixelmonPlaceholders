@@ -282,7 +282,7 @@ for the server version and registers the placeholders, and on the first tick the
 | `minecraft/modules/v1_16_5` | Compat module for MC 1.16.5 |
 | `minecraft/modules/v1_20_2` | Compat module for MC 1.20.x |
 | `minecraft/modules/v1_21_1` | Compat module for MC 1.21.1 |
-| `minecraft/modules/v1_12_2` | Unfinished 1.12.2 module, not built - see `specs/v1_12_2-support.md` |
+| `minecraft/modules/v1_12_2` | Unfinished 1.12.2 module: built, but it registers no placeholder yet - see `specs/v1_12_2-support.md` |
 
 ---
 
