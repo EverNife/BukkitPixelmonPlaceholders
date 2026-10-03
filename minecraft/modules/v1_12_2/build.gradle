@@ -26,6 +26,7 @@ tasks.withType(JavaCompile) {
 }
 
 repositories {
+    mavenLocal() // EverNifeCore 3.x is published here
     flatDir {
         dirs 'libs'
     }
@@ -34,7 +35,6 @@ repositories {
         name = 'spigotmc-repo'
         url = 'https://hub.spigotmc.org/nexus/content/groups/public/'
     }
-    maven { url 'https://jitpack.io' }
     maven {
         url = 'https://maven.petrus.dev/public'
     }
@@ -50,12 +50,15 @@ minecraft {
 
 dependencies {
     compileOnly 'org.spigotmc:spigot-api:1.19.2-R0.1-SNAPSHOT'
-    compileOnly "br.com.finalcraft:EverNifeCore:2.0.4"
+    compileOnly 'br.com.finalcraft:evernifecore-minecraft:3.0.1' // from mavenLocal()
+    compileOnly name: 'Pixelmon-1.12.2-8.4.3-noassets'
 
-    compileOnly name: "Pixelmon-1.12.2-8.4.3-noassets"
+    // :common is delivered by the :minecraft buildAndMoveJars task as libs/common.jar (flatDir)
+    compileOnly name: 'common'
 
     //Lombok
     compileOnly 'org.projectlombok:lombok:1.18.46'
+    annotationProcessor 'org.projectlombok:lombok:1.18.46'
 }
 
 jar {
