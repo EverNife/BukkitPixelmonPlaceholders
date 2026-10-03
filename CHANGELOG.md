@@ -20,8 +20,6 @@ the server version and publishes the placeholders. Contract changes are listed i
 - **A placeholder asked for a player who is not online** answers only the keys that need no player
   (legendary and mega boss timers, `dex_total_size`); every other key answers
   `Settings.DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON`.
-- **A new `Remappings.yml` seeds its keys without the `%` wrapper** (`pixelmon_party_size_all`); keys written
-  as `'%pixelmon_party_size_all%'` keep working, and a file holding them is no longer rewritten.
 - **`GlobaRemapper` in `Remappings.yml` is spelled `GlobalRemapper`.** The old block is no longer read:
   rename it in an existing file to keep custom global remaps.
 - **Applying `Settings.PAPIPlaceholderPrefix`, or re-enabling the plugin at runtime, requires a server
@@ -37,7 +35,8 @@ the server version and publishes the placeholders. Contract changes are listed i
 - **The plugin no longer fails to enable on a server without Pixelmon** or without a compat module for its
   version: it logs one warning and stays up without placeholders.
 - **Remap keys follow the configured `Settings.PAPIPlaceholderPrefix`**; with any prefix other than
-  `pixelmon` no remap ever matched.
+  `pixelmon` no remap ever matched. A new `Remappings.yml` is seeded with that prefix
+  (`'%<prefix>_party_size_all%'`).
 - **The PixelmonExtension prefix warning is printed once**, not six times.
 
 ### Removed
