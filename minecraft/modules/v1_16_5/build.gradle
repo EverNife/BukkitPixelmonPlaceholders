@@ -50,7 +50,7 @@ dependencies {
     compileOnly 'org.spigotmc:spigot-api:1.19.2-R0.1-SNAPSHOT'
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.34'
     compileOnly 'br.com.finalcraft:evernifecore-minecraft:3.0.1' // from mavenLocal()
-    compileOnly name: 'Pixelmon-1.16.5-9.1.4-universal-noAssets'
+    compileOnly name: 'Pixelmon-1.16.5-9.1.13-universal-noAssets'
 
     // :common is delivered by the :minecraft buildAndMoveJars task as libs/common.jar (flatDir)
     compileOnly name: 'common'
