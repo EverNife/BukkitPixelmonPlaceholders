@@ -30,6 +30,8 @@ the server version and publishes the placeholders. Contract changes are listed i
   empty replacers: the plugin enables, registers its PlaceholderAPI expansion and logs no compat-module
   warning, but no Pixelmon key answers yet and `/bpp list` shows an empty page. Finishing it is
   [specs/v1_12_2-support.md](specs/v1_12_2-support.md).
+- **`Remappings.yml` is bound as a settings bean** like `config.yml`: the same keys, rewritten on every enable
+  and reload with the plugin's comments.
 - **The 1.16.5 and 1.21.1 compat modules are built against Pixelmon 9.1.13 and 9.3.14**, the latest for
   each version.
 
@@ -43,7 +45,8 @@ the server version and publishes the placeholders. Contract changes are listed i
 - **The PixelmonExtension prefix warning is printed once**, not six times.
 - **On 1.21.1, `%pixelmon_dex_percentage%` can reach 100%**: it and `dex_total_size`, `dex_count_caught` and
   `dex_count_seen` count only the species the national Pokedex lists, leaving out MissingNo and every species
-  tagged `undexable`. The 1.16.5 and 1.20.x modules already counted that way.
+  tagged `undexable`. The dex list is rebuilt at most once a minute and each player's counts at most every
+  10 seconds. The 1.16.5 and 1.20.x modules already counted that way.
 - **Two placeholder descriptions in `/bpp list` are spelled right**: `Average Level of the Party` and
   `Pokemon's National Index`.
 
