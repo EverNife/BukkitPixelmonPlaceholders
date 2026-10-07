@@ -5,7 +5,6 @@ import br.com.finalcraft.bukkitpixelmonplaceholders.common.settings.BPPSettings;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.everyconfig.config.Config;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,83 +51,25 @@ public class PlaceholderRemapper {
                 ? 0 :
                 REMAP_RELOAD_COUNT + 1;
 
-        ENABLED = config.getOrSetValueIfAbsent("PlaceholderRemapperSystem.Enabled", false);
-        boolean commentRewritten = rewriteComment(config, "PlaceholderRemapperSystem.Enabled",
-                "Enable/Disable the Placeholder Remapper System"
-        );
-
-        List<RemapperData> GLOBAL_REMAPPER = config.getOrSetValueIfAbsent(
-                "GlobalRemapper",
-                Arrays.asList(
-                        new RemapperData("true", "&aTrue"),
-                        new RemapperData("false", "&cFalse")
-                )
-        );
-        commentRewritten |= rewriteComment(config, "GlobalRemapper",
-                "This is the Global Remapper, it will remap the results of any placeholder" +
-                        "\nthat does not have a specific remapper!" +
-                        "\nIt's useful to define global remaps for common results like true/false" +
-                        "\n" +
-                        "\nThe mapping is Case Sensitive! Make sure to respect upper and lower case!"
-        );
-
-        GLOBAL_REMAPPER.forEach(remapperData -> {
-            PlaceholderRemapper.GLOBAL_REMAPPER.put(remapperData.key, remapperData);
-        });
-
         //A key is the PAPI token with or without its '%' wrapper, so it carries the configured prefix.
         String prefix = BPPSettings.get().getSettings().getPapiPlaceholderPrefix();
         String normalPrefix = prefix + "_";
         String pokemonSpecificPrefix = prefix + "_party_slot_X_";
 
-        if (!config.contains("NormalRemaps")){
-            config.getOrSetValueIfAbsent("NormalRemaps.%" + normalPrefix + "party_size_all%", Arrays.asList(
-                    new RemapperData("1", "One"),
-                    new RemapperData("2", "Two"),
-                    new RemapperData("3", "Three"),
-                    new RemapperData("4", "Four"),
-                    new RemapperData("5", "Five"),
-                    new RemapperData("6", "Six")
-            ));
-        }
+        RemappingsSettings settings = config.getOrMergeValue("", new RemappingsSettings(prefix));
+        config.saveIfNewSeededDefaults();
 
-        config.getKeys("NormalRemaps").forEach(placeholderName -> {
-            NORMAL_REMAPS.put(placeholderId(placeholderName, normalPrefix), readRemaps(config, "NormalRemaps." + placeholderName));
-        });
-
-        if (!config.contains("PokemonSpecificRemaps")){
-            config.getOrSetValueIfAbsent("PokemonSpecificRemaps.%" + pokemonSpecificPrefix + "is_present%", Arrays.asList(
-                    new RemapperData("true", "&aIs Present"),
-                    new RemapperData("false", "&cIs Empty")
-            ));
-            config.getOrSetValueIfAbsent("PokemonSpecificRemaps.%" + pokemonSpecificPrefix + "species%", Arrays.asList(
-                    new RemapperData("Pikachu", "&aSpecies is Pikachu")
-            ));
-        }
-
-        config.getKeys("PokemonSpecificRemaps").forEach(placeholderName -> {
-            POKEMON_SPECIFIC_REMAPS.put(placeholderId(placeholderName, pokemonSpecificPrefix), readRemaps(config, "PokemonSpecificRemaps." + placeholderName));
-        });
-
-        if (commentRewritten) {
-            config.save();
-        } else {
-            config.saveIfNewSeededDefaults();
-        }
+        ENABLED = settings.getPlaceholderRemapperSystem().isEnabled();
+        GLOBAL_REMAPPER.putAll(byKey(settings.getGlobalRemapper()));
+        settings.getNormalRemaps().forEach((placeholderName, remaps) ->
+                NORMAL_REMAPS.put(placeholderId(placeholderName, normalPrefix), byKey(remaps)));
+        settings.getPokemonSpecificRemaps().forEach((placeholderName, remaps) ->
+                POKEMON_SPECIFIC_REMAPS.put(placeholderId(placeholderName, pokemonSpecificPrefix), byKey(remaps)));
     }
 
-    //The comment written here wins over one edited in the file; the file is rewritten only when they differ
-    private static boolean rewriteComment(Config config, String path, String comment){
-        if (comment.equals(config.getComment(path))) {
-            return false;
-        }
-        config.setComment(path, comment);
-        return true;
-    }
-
-    private static Map<String, RemapperData> readRemaps(Config config, String path){
+    private static Map<String, RemapperData> byKey(List<RemapperData> remaps){
         Map<String, RemapperData> remapperDataMap = new HashMap<>();
-        for (RemapperData remapperData : config.getList(path, RemapperData.class)) {
+        for (RemapperData remapperData : remaps) {
             remapperDataMap.put(remapperData.key, remapperData);
         }
         return remapperDataMap;
