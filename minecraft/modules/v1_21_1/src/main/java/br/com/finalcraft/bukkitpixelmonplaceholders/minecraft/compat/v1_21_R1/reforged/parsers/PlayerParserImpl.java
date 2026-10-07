@@ -3,17 +3,17 @@ package br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_21_R1.r
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.placeholderremapper.PlaceholderRemapper;
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.regexreplacer.RemappableRegexReplacer;
 import br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_21_R1.reforged.util.FilterUtil;
+import br.com.finalcraft.evernifecore.cache.CacheableSupplier;
 import br.com.finalcraft.evernifecore.playerdata.IPlayerData;
 import br.com.finalcraft.evernifecore.minecraft.nms.util.NMSUtils;
 import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import br.com.finalcraft.evernifecore.time.FCTimeFrame;
 import com.pixelmonmod.pixelmon.api.pokedex.PokeDexStorageProxy;
-import com.pixelmonmod.pixelmon.api.pokedex.Pokedex;
 import com.pixelmonmod.pixelmon.api.pokedex.PokedexStorage;
+import com.pixelmonmod.pixelmon.api.pokedex.provider.type.AllPokemonProvider;
 import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
 import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
 import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
-import com.pixelmonmod.pixelmon.api.util.helpers.RegistryHelper;
 import com.pixelmonmod.pixelmon.battles.BattleRegistry;
 import com.pixelmonmod.pixelmon.battles.controller.BattleController;
 import com.pixelmonmod.pixelmon.spawning.PixelmonSpawning;
@@ -26,10 +26,11 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Predicate;
 
 //This class has an influence from https://github.com/EnvyWare/ForgePlaceholderAPI-Extensions
 public class PlayerParserImpl {
@@ -77,28 +78,20 @@ public class PlayerParserImpl {
         MAIN_REPLACER.addParser(
                 "dex_count_caught",
                 "Dex Count Caught",
-                player -> {
-                    PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorage(player.getUniqueId()).join();
-                    return countDexable(pokedexStorage::hasCaught);
-                }
+                player -> dexCount(player.getUniqueId()).caught
         );
 
         MAIN_REPLACER.addParser(
                 "dex_count_seen",
                 "Dex Count Seen",
-                player -> {
-                    PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorage(player.getUniqueId()).join();
-                    return countDexable(pokedexStorage::hasSeen);
-                }
+                player -> dexCount(player.getUniqueId()).seen
         );
 
         MAIN_REPLACER.addParser(
                 "dex_percentage",
                 "Dex Percentage",
                 player -> {
-                    PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorageNow(player.getUniqueId());
-
-                    int caught = countDexable(pokedexStorage::hasCaught);
+                    int caught = dexCount(player.getUniqueId()).caught;
                     int pokedexSize = dexablePokemon().size();
                     if (pokedexSize == 0){
                         return PERCENTAGE.format(0) + "%";
@@ -336,22 +329,39 @@ public class PlayerParserImpl {
         return MAIN_REPLACER;
     }
 
-    /**
-     * One entry per species the national Pokedex lists - the list Pixelmon's own dex screen and percentage
-     * count, which leaves out MissingNo and every species tagged {@code undexable}.
-     */
+    //The national dex's own provider: every species but MissingNo and the ones tagged undexable. Read through the
+    //provider, not the Pokedex registry - a hybrid remaps a plugin's net.minecraft.core.Registry reference to
+    //IdMap and the call dies with NoSuchMethodError. A fresh provider caches forever, so it is rebuilt each minute.
+    private static final CacheableSupplier<List<Pokemon>> DEXABLE_POKEMON = CacheableSupplier
+            .of(() -> new AllPokemonProvider().getPokemon())
+            .withInterval(TimeUnit.MINUTES, 1);
+
     private static List<Pokemon> dexablePokemon(){
-        Pokedex nationalDex = RegistryHelper.registryAccess().registryOrThrow(Pokedex.REGISTRY).get(Pokedex.NATIONAL_DEX);
-        return nationalDex == null ? Collections.emptyList() : nationalDex.pokemon().getPokemon();
+        return DEXABLE_POKEMON.getValue();
     }
 
-    //Counted over the dexable list rather than the storage's own counter, which also keeps undexable entries
-    private static int countDexable(Predicate<Pokemon> registered){
-        int count = 0;
-        for (Pokemon pokemon : dexablePokemon()) {
-            if (registered.test(pokemon)) count++;
-        }
-        return count;
+    //Counted over the dexable list rather than the storage's own counter, which also keeps undexable entries.
+    //Ten seconds per player; one entry per player seen since boot, never evicted (a few bytes each)
+    private static final Map<UUID, CacheableSupplier<DexCount>> DEX_COUNTS = new ConcurrentHashMap<>();
+
+    private static DexCount dexCount(UUID playerId){
+        return DEX_COUNTS.computeIfAbsent(playerId, id -> CacheableSupplier
+                .of(() -> {
+                    PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorage(id).join();
+                    DexCount count = new DexCount();
+                    for (Pokemon pokemon : dexablePokemon()) {
+                        if (pokedexStorage.hasCaught(pokemon)) count.caught++;
+                        if (pokedexStorage.hasSeen(pokemon)) count.seen++;
+                    }
+                    return count;
+                })
+                .withInterval(TimeUnit.SECONDS, 10)
+        ).getValue();
+    }
+
+    private static class DexCount {
+        int caught;
+        int seen;
     }
 
 }
