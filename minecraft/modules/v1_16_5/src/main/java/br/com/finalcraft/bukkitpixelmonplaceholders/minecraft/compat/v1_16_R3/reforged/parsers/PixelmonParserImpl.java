@@ -90,7 +90,7 @@ public class PixelmonParserImpl {
 
         POKEMON_REPLACER.addParser(
                 "pokedex_number",
-                "Pokemon's Natinonal Index",
+                "Pokemon's National Index",
                 pokemon -> {
                     return pokemon.getSpecies().getDex();
                 }

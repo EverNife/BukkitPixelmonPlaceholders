@@ -135,7 +135,7 @@ public class PlayerParserImpl {
 
         MAIN_REPLACER.addParser(
                 "average_level",
-                "Avarage Level of the Party",
+                "Average Level of the Party",
                 player -> {
                     PlayerPartyStorage party = StorageProxy.getParty(player.getUniqueId()).join();
                     return party.getAverageLevel();
