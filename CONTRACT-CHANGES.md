@@ -1,6 +1,30 @@
 # BukkitPixelmonPlaceholders - contract changes, 1.3.2 -> 2.0.1
 
-Status: pending review (the owner replaces it with "approved <date>"). Anything not listed is unchanged.
+## For server owners
+
+- Install EverNifeCore 3.x before this version.
+- In `Remappings.yml`, rename the `GlobaRemapper` block to `GlobalRemapper` to keep your custom global remaps; the
+  old block is no longer read.
+- If you changed `Settings.PAPIPlaceholderPrefix`, your remap keys written with that prefix now match; keys written
+  for another prefix do not.
+- To apply a new `Settings.PAPIPlaceholderPrefix`, or to turn the plugin back on after disabling it, restart the
+  server; `/bpp reload` only re-reads `config.yml` and `Remappings.yml`.
+- On 1.21.1, `%pixelmon_dex_percentage%`, `%pixelmon_dex_total_size%`, `%pixelmon_dex_count_caught%` and
+  `%pixelmon_dex_count_seen%` leave out MissingNo and every species tagged `undexable`: the total is smaller,
+  and a player who caught every species the Pokedex lists reads 100%.
+- For a player who is not online, only the legendary and mega boss timers and `dex_total_size` answer; every other
+  key shows your `Settings.DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON`.
+- Without Pixelmon, or on a Minecraft version without a compat module, the plugin stays up and logs one warning
+  instead of failing to enable. On 1.12.2 it loads, but no Pixelmon key answers yet.
+- `config.yml` is rewritten on every enable and reload (your values are kept); a file that no longer parses is
+  copied to `<file>.bak` and recreated from the defaults, without a console line.
+- `/bpp` messages (unknown subcommand, console use of `/bpp list`, the page bar, `/bpp reload`) come from
+  EverNifeCore 3.x and read differently.
+- Plugins that read this plugin's placeholders in code need versions built for 2.0.1.
+
+## Technical changes
+
+Anything not listed is unchanged.
 
 "Before" is read in the last 2.x commit (`cf16792`); core 2.x lines are from EverNifeCore `v2.0.4.4`.
 
@@ -28,6 +52,9 @@ Status: pending review (the owner replaces it with "approved <date>"). Anything 
 | Behavior | placeholder for a player the core does not hold in memory: the 2.x hook loaded the offline player's data (`SimplePAPIHook.java:32`, `PlayerController.getPlayerData(player)`), so party keys answered for offline players | the 3.x hook hands `null` (`McSimplePAPIHook.java:33`, `getLoaded`); keys that need no player (`next_legendary*`, `next_megaboss*`, `dex_total_size`) still answer, every other key answers `Settings.DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON` | imposed by the core; without the guard each request printed `[ErrorOnPlaceholder=...]` and a stack trace |
 | Behavior | placeholder request with no player at all: party keys failed with `[ErrorOnPlaceholder=...]` and a stack trace | `Settings.DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON` | same guard as above |
 | Behavior | placeholder keys matched in exact case (`PlaceholderProvider.java:16`) | any letter case (`%pixelmon_PARTY_SIZE_ALL%` answers) | imposed by the core's provider |
+| Placeholder | 1.21.1 module: `dex_total_size` and the `dex_percentage` divisor were `PixelmonSpecies.getAll().size()`, MissingNo and `undexable` species included; `dex_count_caught`/`dex_count_seen` and the `dex_percentage` dividend were the dex storage's own `countCaught()`/`countSeen()` counters (`modules/v1_21_1/.../PlayerParserImpl.java:78,87,97-98,115`) | the four keys count the national Pokedex list (`Pokedex.NATIONAL_DEX`, the one Pixelmon's dex screen shows: no MissingNo, no species tagged `undexable`); caught and seen are the entries of that list the player has caught or seen (`v1_21_1/.../PlayerParserImpl.java:82,91,101-102,122,343-355`); an empty list reads `0%`. The 1.16.5 and 1.20.x modules already read Pixelmon's `Pokedex.pokedexSize` and `countCaught()`, which skip both | bug fix: a complete dex never reached 100% |
+| Placeholder | descriptions in `/bpp list`: `Avarage Level of the Party` (`average_level`), `Pokemon's Natinonal Index` (`pokedex_number`), in the 1.16.5, 1.20.x and 1.21.1 modules | `Average Level of the Party`, `Pokemon's National Index`; the keys are the same | typos |
+| Build | compat modules compiled against Pixelmon `9.1.4` (1.16.5) and `9.3.9` (1.21.1) | `9.1.13` (1.16.5) and `9.3.14` (1.21.1), the latest for each Minecraft version; 1.12.2 (`8.4.3`) and 1.20.2 (`9.2.8`) unchanged | one Pixelmon version per Minecraft version across the plugins |
 | Behavior | the PixelmonExtension warning printed the same SEVERE line six times, one tick after the enable (`ExternalCompatibilityChecker.java:12-22`) | printed once, on the first tick after every plugin enabled | bug fix |
 | Config | `Remappings.yml`: the remapper cut every key by `"%pixelmon_".length()` / `"%pixelmon_party_slot_X_".length()` (`PlaceholderRemapper.java:74,94`), so with any other `Settings.PAPIPlaceholderPrefix` no key ever matched | keys are cut by the configured prefix (`%bpppixelmon_party_size_all%` matches with prefix `bpppixelmon`); a key may also be written without the `%` (`pixelmon_party_size_all`) | bug fix |
 | Config | a new `Remappings.yml` was seeded with `'%pixelmon_party_size_all%'`, `'%pixelmon_party_slot_X_is_present%'` and `'%pixelmon_party_slot_X_species%'` whatever the prefix (`PlaceholderRemapper.java:58,79,83`) | seeded with the configured prefix: `'%<prefix>_party_size_all%'`, `'%<prefix>_party_slot_X_is_present%'`, `'%<prefix>_party_slot_X_species%'` (the same three keys with the default `pixelmon`) | follows the prefix fix above |
@@ -50,10 +77,13 @@ Status: pending review (the owner replaces it with "approved <date>"). Anything 
 Unchanged: permissions (`bukkitpixelmonplaceholders.command.test`, `bukkitpixelmonplaceholders.command.reload`,
 no `permissions:` block before or after); command labels, subcommands (`list`/`test`, `reload`) and their
 nodes; flags (none - no `@Arg.Flag`, so no token is read or refused as a flag); `[page]` argument
-(`Integer`, `[1:*]`) inside the integer range; every placeholder key and description of the 1.16.5, 1.20.x and 1.21.1 modules,
+(`Integer`, `[1:*]`) inside the integer range; every placeholder key of the 1.16.5, 1.20.x and 1.21.1 modules, and every
+description but the two above,
 `party_slot_{slotNumber}_{pokemonPlaceholder}`, `uncolorfy_{placeholder}`, `specflag_contains_{flagName}`,
 `spec_contains_{filters}`, `party_contains_spec_{filters}`; `depend: [ EverNifeCore ]`,
 `softdepend: [ PlaceholderAPI ]`; `config.yml` keys (`Settings.*`, `DebugMode.*`, `UpdateChecker.*`);
-`Remappings.yml` key `PlaceholderRemapperSystem.Enabled`; the keys a `Remappings.yml` lacks are written back on every load (`PlaceholderRemapper.java:115`), `'%...%'` keys included, and the file parses back; the `Loading Configuration...`
+`Remappings.yml` key `PlaceholderRemapperSystem.Enabled`; the comments of `PlaceholderRemapperSystem.Enabled` and
+`GlobalRemapper` are written back from the plugin when the file's differ, and the file saved, as the 2.x
+`getOrSetDefaultValue(path, value, comment)` did (core `Config.java:791-799`; HEAD `PlaceholderRemapper.java:56,67,121-127`); the keys a `Remappings.yml` lacks are written back on every load (`PlaceholderRemapper.java:115`), `'%...%'` keys included, and the file parses back; the `Loading Configuration...`
 and `Registering Commands...` console lines; `PokemonWrapper`; the `PlaceholderAPI` hook line
 (`Registering PAPI Hook for the plugin BukkitPixelmonPlaceholders with prefix '<prefix>' using Legacy|Modern PAPI method.`).
