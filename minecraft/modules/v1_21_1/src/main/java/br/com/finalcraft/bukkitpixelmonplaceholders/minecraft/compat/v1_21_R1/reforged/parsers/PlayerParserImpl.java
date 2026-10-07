@@ -8,11 +8,12 @@ import br.com.finalcraft.evernifecore.minecraft.nms.util.NMSUtils;
 import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import br.com.finalcraft.evernifecore.time.FCTimeFrame;
 import com.pixelmonmod.pixelmon.api.pokedex.PokeDexStorageProxy;
+import com.pixelmonmod.pixelmon.api.pokedex.Pokedex;
 import com.pixelmonmod.pixelmon.api.pokedex.PokedexStorage;
 import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
-import com.pixelmonmod.pixelmon.api.registries.PixelmonSpecies;
 import com.pixelmonmod.pixelmon.api.storage.PlayerPartyStorage;
 import com.pixelmonmod.pixelmon.api.storage.StorageProxy;
+import com.pixelmonmod.pixelmon.api.util.helpers.RegistryHelper;
 import com.pixelmonmod.pixelmon.battles.BattleRegistry;
 import com.pixelmonmod.pixelmon.battles.controller.BattleController;
 import com.pixelmonmod.pixelmon.spawning.PixelmonSpawning;
@@ -25,8 +26,10 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 //This class has an influence from https://github.com/EnvyWare/ForgePlaceholderAPI-Extensions
 public class PlayerParserImpl {
@@ -76,7 +79,7 @@ public class PlayerParserImpl {
                 "Dex Count Caught",
                 player -> {
                     PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorage(player.getUniqueId()).join();
-                    return pokedexStorage.countCaught();
+                    return countDexable(pokedexStorage::hasCaught);
                 }
         );
 
@@ -85,7 +88,7 @@ public class PlayerParserImpl {
                 "Dex Count Seen",
                 player -> {
                     PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorage(player.getUniqueId()).join();
-                    return pokedexStorage.countSeen();
+                    return countDexable(pokedexStorage::hasSeen);
                 }
         );
 
@@ -95,8 +98,11 @@ public class PlayerParserImpl {
                 player -> {
                     PokedexStorage pokedexStorage = PokeDexStorageProxy.getStorageNow(player.getUniqueId());
 
-                    int caught = pokedexStorage.countCaught();
-                    int pokedexSize = PixelmonSpecies.getAll().size();
+                    int caught = countDexable(pokedexStorage::hasCaught);
+                    int pokedexSize = dexablePokemon().size();
+                    if (pokedexSize == 0){
+                        return PERCENTAGE.format(0) + "%";
+                    }
 
                     BigDecimal percent = BigDecimal.valueOf(caught)
                             .divide(
@@ -113,8 +119,7 @@ public class PlayerParserImpl {
                 "dex_total_size",
                 "Dex Size",
                 player -> {
-                    int pokedexSize = PixelmonSpecies.getAll().size();
-                    return pokedexSize;
+                    return dexablePokemon().size();
                 }
         );
 
@@ -329,6 +334,24 @@ public class PlayerParserImpl {
         });
 
         return MAIN_REPLACER;
+    }
+
+    /**
+     * One entry per species the national Pokedex lists - the list Pixelmon's own dex screen and percentage
+     * count, which leaves out MissingNo and every species tagged {@code undexable}.
+     */
+    private static List<Pokemon> dexablePokemon(){
+        Pokedex nationalDex = RegistryHelper.registryAccess().registryOrThrow(Pokedex.REGISTRY).get(Pokedex.NATIONAL_DEX);
+        return nationalDex == null ? Collections.emptyList() : nationalDex.pokemon().getPokemon();
+    }
+
+    //Counted over the dexable list rather than the storage's own counter, which also keeps undexable entries
+    private static int countDexable(Predicate<Pokemon> registered){
+        int count = 0;
+        for (Pokemon pokemon : dexablePokemon()) {
+            if (registered.test(pokemon)) count++;
+        }
+        return count;
     }
 
 }
