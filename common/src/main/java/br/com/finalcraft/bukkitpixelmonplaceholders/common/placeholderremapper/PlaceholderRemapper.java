@@ -52,9 +52,8 @@ public class PlaceholderRemapper {
                 ? 0 :
                 REMAP_RELOAD_COUNT + 1;
 
-        ENABLED = config.getOrSetValueIfAbsent(
-                "PlaceholderRemapperSystem.Enabled",
-                false,
+        ENABLED = config.getOrSetValueIfAbsent("PlaceholderRemapperSystem.Enabled", false);
+        boolean commentRewritten = rewriteComment(config, "PlaceholderRemapperSystem.Enabled",
                 "Enable/Disable the Placeholder Remapper System"
         );
 
@@ -63,10 +62,12 @@ public class PlaceholderRemapper {
                 Arrays.asList(
                         new RemapperData("true", "&aTrue"),
                         new RemapperData("false", "&cFalse")
-                ),
+                )
+        );
+        commentRewritten |= rewriteComment(config, "GlobalRemapper",
                 "This is the Global Remapper, it will remap the results of any placeholder" +
                         "\nthat does not have a specific remapper!" +
-                        "\nIt's usefull to define global remaps for common results like true/false" +
+                        "\nIt's useful to define global remaps for common results like true/false" +
                         "\n" +
                         "\nThe mapping is Case Sensitive! Make sure to respect upper and lower case!"
         );
@@ -109,7 +110,20 @@ public class PlaceholderRemapper {
             POKEMON_SPECIFIC_REMAPS.put(placeholderId(placeholderName, pokemonSpecificPrefix), readRemaps(config, "PokemonSpecificRemaps." + placeholderName));
         });
 
-        config.saveIfNewSeededDefaults();
+        if (commentRewritten) {
+            config.save();
+        } else {
+            config.saveIfNewSeededDefaults();
+        }
+    }
+
+    //The comment written here wins over one edited in the file; the file is rewritten only when they differ
+    private static boolean rewriteComment(Config config, String path, String comment){
+        if (comment.equals(config.getComment(path))) {
+            return false;
+        }
+        config.setComment(path, comment);
+        return true;
     }
 
     private static Map<String, RemapperData> readRemaps(Config config, String path){

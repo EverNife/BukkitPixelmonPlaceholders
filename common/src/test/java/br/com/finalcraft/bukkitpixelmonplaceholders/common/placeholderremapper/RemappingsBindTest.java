@@ -11,6 +11,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -132,6 +133,27 @@ class RemappingsBindTest {
         assertEquals("Full party", PlaceholderRemapper.getRemapper(PlaceholderRemapper.RemapType.NORMAL, "party_size_all").apply("6"),
                 "the edit made before the write is still there after reopening");
         assertEquals("§aSpecies is Pikachu", PlaceholderRemapper.getRemapper(PlaceholderRemapper.RemapType.POKEMON_SPECIFIC, "species").apply("Pikachu"));
+    }
+
+    @Test
+    void anEditedCommentIsWrittenBackFromTheCodeAndAnUntouchedFileIsLeftAlone() throws Exception {
+        BPPSettings.load(open("config.yml", ""));
+        PlaceholderRemapper.load(open("Remappings.yml", ""));
+        Path file = tempDir.resolve("Remappings.yml");
+        String seeded = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+
+        Files.setLastModifiedTime(file, FileTime.fromMillis(0));
+        PlaceholderRemapper.load(ConfigFactory.open(file));
+        assertEquals(0, Files.getLastModifiedTime(file).toMillis(), "a complete file with the code's comments is not rewritten");
+
+        Files.write(file, seeded.replace("Enable/Disable the Placeholder Remapper System", "my own note")
+                .getBytes(StandardCharsets.UTF_8));
+        PlaceholderRemapper.load(ConfigFactory.open(file));
+
+        String written = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        assertFalse(written.contains("my own note"), written);
+        assertEquals("Enable/Disable the Placeholder Remapper System",
+                ConfigFactory.open(file).getComment("PlaceholderRemapperSystem.Enabled"));
     }
 
     @Test
