@@ -5,7 +5,7 @@ import br.com.finalcraft.bukkitpixelmonplaceholders.common.regexreplacer.Remappa
 import br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_21_R1.reforged.util.FilterUtil;
 import br.com.finalcraft.evernifecore.cache.CacheableSupplier;
 import br.com.finalcraft.evernifecore.playerdata.IPlayerData;
-import br.com.finalcraft.evernifecore.minecraft.nms.util.NMSUtils;
+import br.com.finalcraft.ecnmsutils.NMSUtils;
 import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import br.com.finalcraft.evernifecore.time.FCTimeFrame;
 import com.pixelmonmod.pixelmon.api.pokedex.PokeDexStorageProxy;
@@ -274,7 +274,7 @@ public class PlayerParserImpl {
                 "is_in_battle",
                 "Player Is In Battle",
                 player -> {
-                    Object minecraftEntity = NMSUtils.get().asMinecraftEntity(player.getPlayer().getDelegate(Entity.class));
+                    Object minecraftEntity = NMSUtils.get().entities().asMinecraft(player.getPlayer().getDelegate(Entity.class));
                     Player entityPlayer = (Player) minecraftEntity;
                     BattleController battle = BattleRegistry.getBattle(entityPlayer);
                     return battle != null;
@@ -285,7 +285,7 @@ public class PlayerParserImpl {
                 "is_in_battle_pvp",
                 "Player Is In a PVP Battle",
                 player -> {
-                    Object minecraftEntity = NMSUtils.get().asMinecraftEntity(player.getPlayer().getDelegate(Entity.class));
+                    Object minecraftEntity = NMSUtils.get().entities().asMinecraft(player.getPlayer().getDelegate(Entity.class));
                     Player entityPlayer = (Player) minecraftEntity;
                     BattleController battle = BattleRegistry.getBattle(entityPlayer);
                     if (battle == null){
@@ -300,7 +300,7 @@ public class PlayerParserImpl {
                 "is_in_battle_pve",
                 "Player Is In a PvE Battle",
                 player -> {
-                    Object minecraftEntity = NMSUtils.get().asMinecraftEntity(player.getPlayer().getDelegate(Entity.class));
+                    Object minecraftEntity = NMSUtils.get().entities().asMinecraft(player.getPlayer().getDelegate(Entity.class));
                     Player entityPlayer = (Player) minecraftEntity;
                     BattleController battle = BattleRegistry.getBattle(entityPlayer);
                     if (battle == null){
