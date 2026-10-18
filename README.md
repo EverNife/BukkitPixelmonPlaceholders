@@ -46,9 +46,9 @@ running Pixelmon Reforged.
   - Egg steps progress (`walked/total`) and egg groups.
   - Mew clone count and Lake Trio (Azelf/Mesprit/Uxie) enchantment count.
   - Arbitrary spec-flag check: `specflag_contains_{flagName}`.
-  - Spec filter check for a single slot: `spec_contains_{filters}`.
+  - Spec filter check for a single slot: `spec_contains_[filters]`.
   - Sprite item NBT tag.
-- **Party filter placeholder** - `party_contains_spec_{filters}` counts how many party members
+- **Party filter placeholder** - `party_contains_spec_[filters]` counts how many party members
   match a set of Boolean filters (egg, shiny, mega, ultrabeast, legendary).
 - **`uncolorfy_` manipulator** - strips color codes from any inner placeholder result (e.g.
   `%pixelmon_uncolorfy_party_slot_1_gender%`).
@@ -233,7 +233,7 @@ All placeholders follow the pattern `%<prefix>_<id>%`. With the default prefix `
 | `%pixelmon_party_slot_1_originaltrainer_name%` | Original trainer name |
 | `%pixelmon_party_slot_1_originaltrainer_uuid%` | Original trainer UUID |
 | `%pixelmon_party_slot_1_specflag_contains_{flagName}%` | `true`/`false` - checks a named spec flag |
-| `%pixelmon_party_slot_1_spec_contains_{filters}%` | `true`/`false` - checks spec filters against this slot |
+| `%pixelmon_party_slot_1_spec_contains_[shiny=true]%` | `true`/`false` - checks spec filters against this slot |
 
 Use `/bpp list` in-game to browse all placeholders with live values for your current party.
 
@@ -294,9 +294,10 @@ for the server version and registers the placeholders, and on the first tick the
 - **Prefix change requires a server restart.** `Settings.PAPIPlaceholderPrefix` is read once at
   startup; `/bpp reload` does not apply a prefix change. Re-enabling the plugin at runtime also needs a
   restart, because the PlaceholderAPI expansion cannot be unregistered.
-- **`party_contains_spec_` and `spec_contains_` filter syntax is brittle.** The filter string
-  (e.g. `[shiny=true|legendary=false]`) must be formatted exactly or the parser throws a
-  `RuntimeException`.
+- **`party_contains_spec_` and `spec_contains_` take a filter block** such as
+  `[shiny=true|legendary=false]`: the keys are `egg`, `shiny`, `mega`, `ultrabeast` and `legendary`, each
+  `true` or `false`, and a key left out does not filter. Any other key or value answers
+  `[filters: <what is wrong>]` in place of the count.
 - **Neovitalism's PixelmonExtension conflict.** Both plugins default to the `pixelmon` PAPI
   prefix. If both are installed without changing the prefix, placeholder lookups will be
   ambiguous. The plugin logs a warning at startup but cannot resolve the conflict automatically.

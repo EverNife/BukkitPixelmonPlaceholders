@@ -5,6 +5,7 @@ import br.com.finalcraft.bukkitpixelmonplaceholders.common.regexreplacer.Remappa
 import br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_16_R3.reforged.util.FilterUtil;
 import br.com.finalcraft.evernifecore.playerdata.IPlayerData;
 import br.com.finalcraft.ecnmsutils.NMSUtils;
+import br.com.finalcraft.evernifecore.placeholder.manipulation.PlaceholderArgs;
 import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import br.com.finalcraft.evernifecore.time.FCTimeFrame;
 import com.pixelmonmod.pixelmon.api.pokemon.Pokemon;
@@ -296,8 +297,8 @@ public class PlayerParserImpl {
                 }
         );
 
-        MAIN_REPLACER.addManipulator("party_contains_spec_{filters}", (player, context) -> {
-            String filters = context.getString("{filters}");
+        MAIN_REPLACER.addManipulator("party_contains_spec_[filters]", (player, context) -> {
+            PlaceholderArgs filters = context.getArgs("[filters]");
 
             PlayerPartyStorage party = StorageProxy.getParty(player.getUniqueId());
 

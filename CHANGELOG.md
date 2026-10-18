@@ -47,6 +47,11 @@ the server version and publishes the placeholders. Contract changes are listed i
   `dex_count_seen` count only the species the national Pokedex lists, leaving out MissingNo and every species
   tagged `undexable`. The dex list is rebuilt at most once a minute and each player's counts at most every
   10 seconds. The 1.16.5 and 1.20.x modules already counted that way.
+- **The filter placeholders refuse a filter they cannot read** (`party_contains_spec_[...]`,
+  `party_slot_X_spec_contains_[...]`): a key other than `egg`, `shiny`, `mega`, `ultrabeast`, `legendary`, a value other
+  than `true`/`false` (`shiny=yes` used to count as `false`) or a value without a key answers
+  `[filters: <what is wrong>]` where the value would be, instead of being ignored or failing with
+  `[ErrorOnPlaceholder==...]` and a stack trace. Values can be quoted, and an empty `[]` filters nothing.
 - **Two placeholder descriptions in `/bpp list` are spelled right**: `Average Level of the Party` and
   `Pokemon's National Index`.
 

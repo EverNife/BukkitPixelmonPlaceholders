@@ -4,6 +4,7 @@ import br.com.finalcraft.bukkitpixelmonplaceholders.common.PokemonWrapper;
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.placeholderremapper.PlaceholderRemapper;
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.regexreplacer.RemappableRegexReplacer;
 import br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_20_R2.reforged.util.FilterUtil;
+import br.com.finalcraft.evernifecore.placeholder.manipulation.PlaceholderArgs;
 import br.com.finalcraft.evernifecore.placeholder.replacer.RegexReplacer;
 import com.google.common.collect.Lists;
 import com.pixelmonmod.api.Flags;
@@ -506,8 +507,8 @@ public class PixelmonParserImpl {
             return pokemon.hasFlag(flagName);
         });
 
-        POKEMON_REPLACER.addManipulator("spec_contains_{filters}", (pokemon, context) -> {
-            String filters = context.getString("{filters}");
+        POKEMON_REPLACER.addManipulator("spec_contains_[filters]", (pokemon, context) -> {
+            PlaceholderArgs filters = context.getArgs("[filters]");
 
             return FilterUtil.totalWithFilters(filters, new Pokemon[]{pokemon}) > 0;
         });
