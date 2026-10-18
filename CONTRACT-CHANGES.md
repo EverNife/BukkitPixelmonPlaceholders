@@ -86,7 +86,7 @@ Anything not listed is unchanged.
 Unchanged: permissions (`bukkitpixelmonplaceholders.command.test`, `bukkitpixelmonplaceholders.command.reload`,
 no `permissions:` block before or after); command labels, subcommands (`list`/`test`, `reload`) and their
 nodes; flags (none - no `@Arg.Flag`, so no token is read or refused as a flag); `[page]` argument
-(`Integer`, `[1:*]`) inside the integer range; every placeholder key of the 1.16.5, 1.20.x and 1.21.1 modules, and every
+(`Integer`, `[1:*]`) inside the integer range; every placeholder key of the 1.16.5, 1.20.x and 1.21.1 modules but the two filter templates above, and every
 description but the two above,
 `party_slot_{slotNumber}_{pokemonPlaceholder}`, `uncolorfy_{placeholder}`, `specflag_contains_{flagName}`,
 the filter keys accepted (`egg`, `shiny`, `mega`, `ultrabeast`, `legendary`) and what each one compares; the battle keys (`is_in_battle*`) still
