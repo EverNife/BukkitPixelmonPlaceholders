@@ -8,8 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 Rebuilt on EverNifeCore 3.x: the placeholder registry, the remapper, the settings and the commands live
 in a platform-neutral `common` module, and the Bukkit plugin only picks the Pixelmon compat module for
-the server version and publishes the placeholders. Contract changes are listed in
-[CONTRACT-CHANGES.md](CONTRACT-CHANGES.md).
+the server version and publishes the placeholders.
 
 ### Changed
 
@@ -25,11 +24,12 @@ the server version and publishes the placeholders. Contract changes are listed i
 - **Applying `Settings.PAPIPlaceholderPrefix`, or re-enabling the plugin at runtime, requires a server
   restart**: the PlaceholderAPI expansion cannot be unregistered. `/bpp reload` re-reads `config.yml` and
   `Remappings.yml`.
-- **Commands, page bar and command messages follow the EverNifeCore 3.x engine** - see CONTRACT-CHANGES.md.
+- **Commands, page bar and command messages follow the EverNifeCore 3.x engine**: an unknown subcommand lists the
+  available ones, `/bpp list` from the console and the page bar use the core's messages, and the
+  `/bpp reload` notice reaches any sender.
 - **The 1.12.2 compat module is built against EverNifeCore 3.x and loads on a 1.12.2 server**, with
   empty replacers: the plugin enables, registers its PlaceholderAPI expansion and logs no compat-module
-  warning, but no Pixelmon key answers yet and `/bpp list` shows an empty page. Finishing it is
-  [specs/v1_12_2-support.md](specs/v1_12_2-support.md).
+  warning, but no Pixelmon key answers yet and `/bpp list` shows an empty page.
 - **`Remappings.yml` is bound as a settings bean** like `config.yml`: the same keys, rewritten on every enable
   and reload with the plugin's comments.
 - **The 1.16.5 and 1.21.1 compat modules are built against Pixelmon 9.1.13 and 9.4.1**, the latest for
