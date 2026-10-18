@@ -32,7 +32,7 @@ the server version and publishes the placeholders. Contract changes are listed i
   [specs/v1_12_2-support.md](specs/v1_12_2-support.md).
 - **`Remappings.yml` is bound as a settings bean** like `config.yml`: the same keys, rewritten on every enable
   and reload with the plugin's comments.
-- **The 1.16.5 and 1.21.1 compat modules are built against Pixelmon 9.1.13 and 9.3.14**, the latest for
+- **The 1.16.5 and 1.21.1 compat modules are built against Pixelmon 9.1.13 and 9.4.1**, the latest for
   each version.
 
 ### Fixed
