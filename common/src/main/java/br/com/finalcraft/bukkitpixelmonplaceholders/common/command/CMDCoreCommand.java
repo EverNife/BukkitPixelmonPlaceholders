@@ -15,13 +15,12 @@ import br.com.finalcraft.evernifecore.fancytext.FancyText;
 import br.com.finalcraft.evernifecore.integration.placeholders.PAPIIntegration;
 import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
-import br.com.finalcraft.evernifecore.pageviewer.CachePolicy;
 import br.com.finalcraft.evernifecore.pageviewer.PageViewer;
 import br.com.finalcraft.evernifecore.pageviewer.theme.PageTheme;
 import br.com.finalcraft.evernifecore.placeholder.parser.SimpleParser;
+import br.com.finalcraft.evernifecore.ranking.RankedList;
 import br.com.finalcraft.evernifecore.util.FCColorUtil;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -78,9 +77,10 @@ public class CMDCoreCommand {
         };
 
         //no orderBy: the page keeps the order the list above was built in
-        PageViewer.of(SimpleParser.class)
-                .source(() -> allPossiblePlaceholders)
-                .unlimitedEntries()
+        PageViewer.of(RankedList.anonymous(SimpleParser.class)
+                        .source(() -> allPossiblePlaceholders)
+                        .unlimitedEntries()
+                        .build())
                 .theme(PageTheme.none()) //the header below is the whole page chrome, no rule above it
                 .setFormatHeader(
                         EverNifeCore.getPlatform().getChatAdapter().alignCenter("§6 §l[§ePixelmon Placeholders§6§l]§6 §r","§e§m-")
@@ -94,9 +94,9 @@ public class CMDCoreCommand {
                                         "\n§e[Click to Copy]")
                                 .setClickSuggest("${the_placeholder_striped}")
                 )
-                .addRowPlaceholder("the_placeholder", simpleParser -> getPlaceholder.apply(simpleParser))
-                .addRowPlaceholder("the_placeholder_striped", simpleParser -> FCColorUtil.stripColor(getPlaceholder.apply(simpleParser)))
-                .addRowPlaceholder("the_result", simpleParser -> {
+                .addViewerPlaceholder("the_placeholder", (simpleParser, viewer) -> getPlaceholder.apply(simpleParser))
+                .addViewerPlaceholder("the_placeholder_striped", (simpleParser, viewer) -> FCColorUtil.stripColor(getPlaceholder.apply(simpleParser)))
+                .addViewerPlaceholder("the_result", (simpleParser, viewer) -> {
                     String placeholder = getPlaceholder.apply(simpleParser);
                     try {
                         return PAPIIntegration.parse(player, FCColorUtil.stripColor(placeholder));
@@ -104,8 +104,7 @@ public class CMDCoreCommand {
                         return "§cError on parsing it";
                     }
                 })
-                .addRowPlaceholder("description", simpleParser -> simpleParser.getDescription())
-                .cache(CachePolicy.ttl(Duration.ofSeconds(2)))
+                .addViewerPlaceholder("description", (simpleParser, viewer) -> simpleParser.getDescription())
                 .build()
                 .send(page, player);
     }
