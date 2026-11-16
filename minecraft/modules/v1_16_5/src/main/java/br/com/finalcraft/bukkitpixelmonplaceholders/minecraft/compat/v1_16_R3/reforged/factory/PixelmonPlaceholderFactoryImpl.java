@@ -25,7 +25,7 @@ public class PixelmonPlaceholderFactoryImpl extends PixelmonPlaceholderFactory<P
         this.MAIN_REPLACER = PlayerParserImpl.createMainReplacer();
         this.POKEMON_REPLACER = PixelmonParserImpl.createPokemonReplacer();
 
-        MAIN_REPLACER.addManipulator("party_slot_{slotNumber}_{pokemonPlaceholder}", POKEMON_REPLACER, (iPlayerData, pokemonRContext) -> {
+        MAIN_REPLACER.addManipulator("party_slot_{slotNumber}_{pokemonPlaceholder}", "A Pokemon placeholder read from party slot 1-6", POKEMON_REPLACER, (iPlayerData, pokemonRContext) -> {
             Integer slot = FCInputReader.parseInt(pokemonRContext.getString("{slotNumber}"));
 
             if (slot == null || !NumberWrapper.of(slot).isBounded(1,6)){

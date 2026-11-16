@@ -297,7 +297,7 @@ public class PlayerParserImpl {
                 }
         );
 
-        MAIN_REPLACER.addManipulator("party_contains_spec_[filters]", (player, context) -> {
+        MAIN_REPLACER.addManipulator("party_contains_spec_[filters]", "How many party Pokemon match every filter: egg, shiny, mega, ultrabeast, legendary ([shiny] = [shiny=true])", (player, context) -> {
             PlaceholderArgs filters = context.getArgs("[filters]");
 
             PlayerPartyStorage party = StorageProxy.getParty(player.getUniqueId()).join();

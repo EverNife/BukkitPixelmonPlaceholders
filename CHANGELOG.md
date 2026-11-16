@@ -8,7 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Nothing for server owners; compiles against the current EverNifeCore 3.0.1.
+- **A bare filter word counts as `true`**: `party_contains_spec_[shiny]` is `party_contains_spec_[shiny=true]` (also
+  `spec_contains_[...]`); a bare word that is not one of `egg`, `shiny`, `mega`, `ultrabeast`, `legendary` is refused
+  with the core's message. Compiles against the current EverNifeCore 3.0.1.
+- **`/bpp list` also lists the manipulator placeholders** (`party_slot_<n>_...`, `uncolorfy_...`, the filter ones)
+  with a description; a template that needs an argument shows `(template)` as its result.
 
 ## [2.0.1] - 2026-10-01
 

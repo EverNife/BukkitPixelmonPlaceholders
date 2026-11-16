@@ -502,12 +502,12 @@ public class PixelmonParserImpl {
                 pokemon -> PERCENTAGE.format(pokemon.getFriendship() / 255D * 100D) + "%"
         );
 
-        POKEMON_REPLACER.addManipulator("specflag_contains_{flagName}", (pokemon, pokemonRContext) -> {
+        POKEMON_REPLACER.addManipulator("specflag_contains_{flagName}", "Whether the Pokemon has the spec flag {flagName}", (pokemon, pokemonRContext) -> {
             String flagName = pokemonRContext.getString("{flagName}");
             return pokemon.hasFlag(flagName);
         });
 
-        POKEMON_REPLACER.addManipulator("spec_contains_[filters]", (pokemon, context) -> {
+        POKEMON_REPLACER.addManipulator("spec_contains_[filters]", "Whether the Pokemon matches every filter: egg, shiny, mega, ultrabeast, legendary ([shiny] = [shiny=true])", (pokemon, context) -> {
             PlaceholderArgs filters = context.getArgs("[filters]");
 
             return FilterUtil.totalWithFilters(filters, new Pokemon[]{pokemon}) > 0;

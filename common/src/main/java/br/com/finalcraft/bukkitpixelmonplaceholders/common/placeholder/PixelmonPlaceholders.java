@@ -32,7 +32,7 @@ public class PixelmonPlaceholders {
 
     public static void registerToPAPI(ECPluginData pluginData){
 
-        MAIN_REPLACER.addManipulator("uncolorfy_{placeholder}",MAIN_REPLACER, (playerData, pokemonRContext) -> {
+        MAIN_REPLACER.addManipulator("uncolorfy_{placeholder}", "Any other placeholder of this plugin, without its colors", MAIN_REPLACER, (playerData, pokemonRContext) -> {
             String innerPlaceholder = pokemonRContext.getString("{placeholder}");
             String result = pokemonRContext.quoteAndParse(playerData, innerPlaceholder);
             if (result != null && !result.isEmpty()){

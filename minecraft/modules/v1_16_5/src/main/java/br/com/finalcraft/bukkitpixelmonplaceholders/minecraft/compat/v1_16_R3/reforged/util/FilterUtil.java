@@ -9,18 +9,14 @@ public class FilterUtil {
     private static final String[] KEYS = {"egg", "shiny", "mega", "ultrabeast", "legendary"};
 
     /**
-     * How many of {@code pokemons} match every filter of the block ({@code [shiny=true|legendary=false]}); a key the
-     * block leaves out does not filter.
+     * How many of {@code pokemons} match every filter of the block ({@code [shiny=true|legendary=false]}, a bare
+     * {@code [shiny]} reading as {@code shiny=true}); a key the block leaves out does not filter.
      *
-     * @throws PlaceholderArgs.InvalidArgumentException for a key outside the five, a value without a key, or a value
-     *                                                  other than {@code true}/{@code false}
+     * @throws PlaceholderArgs.InvalidArgumentException for a key or bare word outside the five, or a value other than
+     *                                                  {@code true}/{@code false}
      */
     public static int totalWithFilters(PlaceholderArgs filters, Pokemon[] pokemons){
-        filters.allowOnly(KEYS);
-        if (!filters.getPositional().isEmpty()) {
-            throw new PlaceholderArgs.InvalidArgumentException(filters.getBlock(), "expected key=value, got '"
-                    + String.join(",", filters.getPositional()) + "', accepted: " + String.join(", ", KEYS));
-        }
+        filters = filters.bareWordsAsTrue(KEYS).allowOnly(KEYS);
 
         Boolean egg = flag(filters, "egg");
         Boolean shiny = flag(filters, "shiny");
