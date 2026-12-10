@@ -32,8 +32,6 @@ Quanto da Pokédex o jogador completou.
 | `%pixelmon_dex_total_size%`{copy} | Espécies que existem |
 | `%pixelmon_dex_percentage%`{copy} | Quanto está completo, com o sinal `%` |
 
-No Minecraft 1.21.1 o total também conta espécies que não estão na Pokédex, então ninguém chega a 100%.
-
 ## Batalhas e combo de captura
 
 Resultado das batalhas, e a sequência de capturas da mesma espécie.
@@ -59,6 +57,8 @@ O tempo até o Pixelmon tentar criar o próximo lendário.
 | `%pixelmon_next_legendary_formatted%`{copy} | O tempo, pronto para mostrar |
 | `%pixelmon_next_legendary_minutes%`{copy} | Só os minutos |
 | `%pixelmon_next_legendary%`{copy} | Só os segundos |
+
+O próximo Mega Boss funciona do mesmo jeito: `%pixelmon_next_megaboss_formatted%`{copy}, `%pixelmon_next_megaboss_minutes%`{copy} e `%pixelmon_next_megaboss%`{copy}.
 
 ## Nome e nível
 
@@ -134,7 +134,9 @@ Conte os Pokémon do time que são como você quer. Este conta os shinies que n�
 %pixelmon_party_contains_spec_[shiny=true|egg=false]%
 ```
 
-Entre os colchetes vão um ou mais de `shiny`, `egg`, `mega`, `legendary` e `ultrabeast`, com `=true` ou `=false`, separados por `|`.
+Entre os colchetes vão um ou mais de `shiny`, `egg`, `mega`, `legendary` e `ultrabeast`, com `=true` ou `=false`, separados por `|`. Uma palavra sozinha vale como `=true`: `[shiny]` é `[shiny=true]`.
+
+Um filtro que o plugin não consegue ler responde `[filters: ...]`, com o que está errado.
 
 Para uma posição só, a resposta é `true` ou `false`:
 

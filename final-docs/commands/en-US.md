@@ -26,7 +26,7 @@ Shows the placeholders and, next to each one, the value for you. Alias: `/bpp te
 
 Put the mouse over a line to read what it is. Click to write the placeholder in your chat box, and copy it from there. The ones of a Pokémon use slot 1: change the number for the others.
 
-Only players use this command. It does not show the [filters](wiki:placeholders#filters).
+Only players use this command. The [filters](wiki:placeholders#filters) and the other placeholders that need a word of yours come at the end, with `(template)` in the place of the value.
 
 ## /bpp reload
 

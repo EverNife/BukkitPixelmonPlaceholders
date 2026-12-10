@@ -18,6 +18,8 @@ Settings:
 
 O padrão é um texto vazio, `''`. Use uma palavra se o seu plugin de menu, como o DeluxeMenus, não se dá bem com um vazio.
 
+Um jogador que não está online também recebe esse texto. Só o [próximo lendário](wiki:placeholders#proximo-lendario), o próximo Mega Boss e o `dex_total_size` continuam respondendo.
+
 ## Mudar o texto de um resultado
 
 Escreva as suas palavras no lugar do que os placeholders respondem. No `Remappings.yml`:
@@ -25,20 +27,20 @@ Escreva as suas palavras no lugar do que os placeholders respondem. No `Remappin
 ```yaml
 PlaceholderRemapperSystem:
   Enabled: true
-GlobaRemapper:
+GlobalRemapper:
   'true':
     value: '&aSim'
   'false':
     value: '&cNão'
 ```
 
-`Enabled` começa em `false`: nada muda até você ligar. `GlobaRemapper` vale para todo placeholder, e se escreve assim mesmo, sem o `l`.
+`Enabled` começa em `false`: nada muda até você ligar. `GlobalRemapper` vale para todo placeholder.
 
 Cada bloco tem o resultado original e, em `value`, o texto no lugar dele, com códigos de cor. Maiúsculas e minúsculas fazem diferença no resultado original.
 
 ## Mudar o texto de um placeholder só
 
-Use os outros dois blocos do `Remappings.yml`. Eles vencem o `GlobaRemapper`.
+Use os outros dois blocos do `Remappings.yml`. Eles vencem o `GlobalRemapper`.
 
 ```yaml
 NormalRemaps:
@@ -55,7 +57,7 @@ PokemonSpecificRemaps:
 
 `NormalRemaps` é para os placeholders do jogador. `PokemonSpecificRemaps` é para os de uma posição: escreva `X` no lugar do número, e vale para as seis.
 
-Escreva sempre `%pixelmon_` aqui, mesmo que você tenha mudado o começo dos placeholders.
+Mudou o [começo dos placeholders](#o-comeco-dos-placeholders)? Escreva o seu começo aqui também, como em `%bpppixelmon_wins%`.
 
 ## O começo dos placeholders
 

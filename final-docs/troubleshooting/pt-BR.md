@@ -5,10 +5,15 @@ summary: Ache o que está acontecendo, e como resolver.
 keywords: [erro, não funciona, não carrega, placeholder não troca, ErrorOnPlaceholder, PixelmonExtension, conflito, vazio, perguntas]
 related: [installation, placeholders, config]
 ---
-## O plugin não carrega, ou mostra um erro quando o servidor liga
+## O plugin não carrega
 
-- Falta o EverNifeCore, ou ele é a versão 3. Esta versão precisa do [EverNifeCore 2.0.4.4](https://github.com/EverNife/EverNifeCore/releases/tag/v2.0.4.4).
-- O servidor não tem o Pixelmon Reforged, ou a [versão do Minecraft](wiki:installation#versoes-do-minecraft) é outra.
+Falta o EverNifeCore, ou ele é a versão 2. Esta versão precisa do [EverNifeCore 3](https://github.com/EverNife/EverNifeCore/releases/tag/v3.0.1-alpha.72).
+
+## Nenhum placeholder funciona, e o console avisa quando o servidor liga
+
+- "Pixelmon is not installed on this server...": instale o Pixelmon Reforged.
+- "There is no Pixelmon compat module for this server version...": a [versão do Minecraft](wiki:installation#versoes-do-minecraft) é outra.
+- "The Pixelmon compat module for ... failed to start...": o Pixelmon instalado não é o desta versão do Minecraft.
 
 ## O placeholder aparece como foi escrito
 
@@ -30,7 +35,11 @@ O número da posição tem de ser de `1` a `6`.
 
 ## "[ErrorOnPlaceholder==...]"
 
-O plugin não conseguiu calcular, e o console tem o motivo. Com um [filtro](wiki:placeholders#filtros), confira se cada palavra tem `=true` ou `=false`, e se o texto está entre `[` e `]`.
+O plugin não conseguiu calcular, e o console tem o motivo.
+
+## "[filters: ...]"
+
+O [filtro](wiki:placeholders#filtros) tem uma palavra que não é `shiny`, `egg`, `mega`, `legendary` nem `ultrabeast`, ou um valor que não é `true` nem `false`. O texto depois de `filters:` diz qual.
 
 ## As minhas palavras não aparecem no lugar do resultado
 

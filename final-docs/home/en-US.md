@@ -7,7 +7,7 @@ related: [installation, placeholders, commands]
 ---
 ## Start here
 
-1. [Install the plugin](wiki:installation). It needs Pixelmon, PlaceholderAPI and EverNifeCore 2.0.4.
+1. [Install the plugin](wiki:installation). It needs Pixelmon, PlaceholderAPI and EverNifeCore 3.
 2. In the game, with a Pokémon in your party, run `/bpp list`{copy}.
 3. Click a line and use that text in your menu, scoreboard or hologram.
 

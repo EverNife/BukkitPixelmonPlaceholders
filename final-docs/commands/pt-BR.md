@@ -26,7 +26,7 @@ Mostra os placeholders e, ao lado de cada um, o valor para você. Atalho: `/bpp 
 
 Passe o mouse em cima de uma linha para ler o que é. Clique para escrever o placeholder na sua caixa de chat, e copie dali. Os de um Pokémon usam a posição 1: troque o número para os outros.
 
-Só jogadores usam este comando. Ele não mostra os [filtros](wiki:placeholders#filtros).
+Só jogadores usam este comando. Os [filtros](wiki:placeholders#filtros) e os outros placeholders que pedem uma palavra sua vêm no fim, com `(template)` no lugar do valor.
 
 ## /bpp reload
 
