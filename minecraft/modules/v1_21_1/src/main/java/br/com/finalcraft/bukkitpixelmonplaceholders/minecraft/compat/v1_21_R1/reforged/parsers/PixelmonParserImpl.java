@@ -1,5 +1,6 @@
 package br.com.finalcraft.bukkitpixelmonplaceholders.minecraft.compat.v1_21_R1.reforged.parsers;
 
+import br.com.finalcraft.bukkitpixelmonplaceholders.common.placeholder.EggSteps;
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.PokemonWrapper;
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.placeholderremapper.PlaceholderRemapper;
 import br.com.finalcraft.bukkitpixelmonplaceholders.common.regexreplacer.RemappableRegexReplacer;
@@ -452,10 +453,8 @@ public class PixelmonParserImpl {
                 "Amount of steps remaining for an egg",
                 pokemon -> {
                     if(pokemon.isEgg()) {
-                        int total = (pokemon.getEggCycles() + 1) * PixelmonConfigProxy.getBreeding().getStepsPerEggCycle();
-                        int walked = pokemon.getEggSteps() + ((pokemon.getEggCycles() - pokemon.getEggCycles()) * PixelmonConfigProxy.getBreeding().getStepsPerEggCycle());
-
-                        return walked + "/" + total;
+                        return EggSteps.of(pokemon.getForm().getEggCycles(), pokemon.getEggCycles(), pokemon.getEggSteps(),
+                                PixelmonConfigProxy.getBreeding().getStepsPerEggCycle());
                     }
 
                     return "";

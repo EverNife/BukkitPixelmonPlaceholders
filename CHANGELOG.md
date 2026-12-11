@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format follows
 - **`/bpp list` also lists the manipulator placeholders** (`party_slot_<n>_...`, `uncolorfy_...`, the filter ones)
   with a description; a template that needs an argument shows `(template)` as its result.
 
+### Fixed
+
+- **`egg_steps` counts the cycles already walked**: it read `<steps in this cycle>/<total from the cycles left>`; it now
+  reads the steps since the egg was laid over the species' total, on every Pixelmon version.
+
 ## [2.0.1] - 2026-10-01
 
 Rebuilt on EverNifeCore 3.x: the placeholder registry, the remapper, the settings and the commands live
