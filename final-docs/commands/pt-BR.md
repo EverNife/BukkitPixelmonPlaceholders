@@ -4,6 +4,7 @@ nav: Comandos e permissões
 summary: Os dois comandos, a permissão de cada um e um exemplo para copiar.
 keywords: [lista de comandos, nó de permissão, /bpp, /bpp list, /bpp test, /bpp reload, bukkitpixelmonplaceholders.command]
 related: [placeholders, config]
+icon: terminal
 ---
 O comando é `/bukkitpixelmonplaceholders`, e `/bpp` é o atalho dele.
 

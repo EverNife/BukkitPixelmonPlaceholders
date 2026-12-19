@@ -4,6 +4,7 @@ nav: Installation
 summary: Put three plugins on a server that already runs Pixelmon Reforged, and restart.
 keywords: [install, download, requirements, pixelmon reforged, evernifecore, placeholderapi, arclight, mohist, 1.16.5, 1.20.2, 1.21.1, dependency, update, upgrade, 1.3.1, minecraft version]
 related: [placeholders, commands, troubleshooting]
+icon: download
 ---
 ## Install
 
@@ -41,6 +42,7 @@ Version 2 needs EverNifeCore 3, so every plugin that uses EverNifeCore changes t
 2. Delete `BukkitPixelmonPlaceholders-1.3.1.jar` and the jar of EverNifeCore 2 from `plugins/`.
 3. Put the two new jars in `plugins/` and start the server.
 
+### What changed in version 2
 Your `config.yml` and `Remappings.yml` stay. After the update:
 
 - In `Remappings.yml`, rename `GlobaRemapper` to `GlobalRemapper`. The old name is no longer read.

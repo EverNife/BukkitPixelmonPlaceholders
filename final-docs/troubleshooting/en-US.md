@@ -4,6 +4,7 @@ nav: Troubleshooting
 summary: Find what you see happening, and how to fix it.
 keywords: [error, not working, does not load, placeholder not replaced, ErrorOnPlaceholder, PixelmonExtension, conflict, empty, faq]
 related: [installation, placeholders, config]
+icon: help
 ---
 ## The plugin does not load
 

@@ -4,6 +4,7 @@ nav: Home
 summary: Show the party, the Pokédex and the battles of Pixelmon in any plugin that uses PlaceholderAPI.
 keywords: [bukkitpixelmonplaceholders, bpp, pixelmon, placeholderapi, papi, pokemon, start, what it does]
 related: [installation, placeholders, commands]
+icon: home
 ---
 ## Start here
 

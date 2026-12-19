@@ -4,6 +4,7 @@ nav: Settings
 summary: Change the text of an empty slot, of true and false, and of any other result.
 keywords: [config.yml, Remappings.yml, settings, prefix, PAPIPlaceholderPrefix, DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON, empty slot, deluxemenus, translate, true, false, remap]
 related: [placeholders, commands, troubleshooting]
+icon: gear
 ---
 The files are in `plugins/BukkitPixelmonPlaceholders/`. After you change them, run `/bpp reload`{copy}.
 

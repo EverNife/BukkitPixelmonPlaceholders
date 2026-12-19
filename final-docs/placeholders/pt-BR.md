@@ -4,6 +4,7 @@ nav: Placeholders
 summary: Todos os placeholders do jogador e de cada Pokémon do time, por assunto.
 keywords: ["%pixelmon_party_slot_1_name%", "%pixelmon_dex_percentage%", pokemon, time, posição, nível, shiny, natureza, habilidade, iv, ev, golpes, pokedex, vitórias, batalha, lendário, combo de captura]
 related: [commands, config]
+icon: puzzle
 ---
 Os de um Pokémon têm o número da posição, de `1` a `6`: `%pixelmon_party_slot_1_name%`{copy}. Nessas tabelas, escreva só o fim no lugar de `name`.
 
@@ -138,12 +139,14 @@ Entre os colchetes vão um ou mais de `shiny`, `egg`, `mega`, `legendary` e `ult
 
 Um filtro que o plugin não consegue ler responde `[filters: ...]`, com o que está errado.
 
+### Uma posição só
 Para uma posição só, a resposta é `true` ou `false`:
 
 ```
 %pixelmon_party_slot_1_spec_contains_[legendary=true]%
 ```
 
+### Uma flag do Pixelmon
 Este diz se o Pokémon tem uma flag do Pixelmon, como `unbreedable`:
 
 ```

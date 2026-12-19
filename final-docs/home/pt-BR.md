@@ -4,6 +4,7 @@ nav: Início
 summary: Mostre o time, a Pokédex e as batalhas do Pixelmon em qualquer plugin que usa o PlaceholderAPI.
 keywords: [bukkitpixelmonplaceholders, bpp, pixelmon, placeholderapi, papi, pokemon, começar, o que faz]
 related: [installation, placeholders, commands]
+icon: home
 ---
 ## Comece aqui
 

@@ -4,6 +4,7 @@ nav: Opções
 summary: Mude o texto de uma posição vazia, de true e false, e de qualquer outro resultado.
 keywords: [config.yml, Remappings.yml, opções, configuração, prefixo, PAPIPlaceholderPrefix, DEFAULT_PLACEHOLDER_WHEN_NO_POKEMON, posição vazia, deluxemenus, traduzir, true, false, remap]
 related: [placeholders, commands, troubleshooting]
+icon: gear
 ---
 Os arquivos ficam em `plugins/BukkitPixelmonPlaceholders/`. Depois de mudar, rode `/bpp reload`{copy}.
 

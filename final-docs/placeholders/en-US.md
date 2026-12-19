@@ -4,6 +4,7 @@ nav: Placeholders
 summary: Every placeholder of the player and of each Pokémon in the party, by subject.
 keywords: ["%pixelmon_party_slot_1_name%", "%pixelmon_dex_percentage%", pokemon, party, slot, level, shiny, nature, ability, iv, ev, moves, pokedex, wins, battle, legendary, catch combo, hover]
 related: [commands, config]
+icon: puzzle
 ---
 The ones of a Pokémon have the number of the slot, from `1` to `6`: `%pixelmon_party_slot_1_name%`{copy}. In those tables, write only the end in the place of `name`.
 
@@ -138,12 +139,14 @@ Between the brackets go one or more of `shiny`, `egg`, `mega`, `legendary` and `
 
 A filter the plugin cannot read answers `[filters: ...]`, with what is wrong.
 
+### A single slot
 For a single slot, the answer is `true` or `false`:
 
 ```
 %pixelmon_party_slot_1_spec_contains_[legendary=true]%
 ```
 
+### A flag of Pixelmon
 This one tells if the Pokémon has a flag of Pixelmon, such as `unbreedable`:
 
 ```

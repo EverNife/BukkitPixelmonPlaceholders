@@ -4,6 +4,7 @@ nav: Solução de problemas
 summary: Ache o que está acontecendo, e como resolver.
 keywords: [erro, não funciona, não carrega, placeholder não troca, ErrorOnPlaceholder, PixelmonExtension, conflito, vazio, perguntas]
 related: [installation, placeholders, config]
+icon: help
 ---
 ## O plugin não carrega
 
