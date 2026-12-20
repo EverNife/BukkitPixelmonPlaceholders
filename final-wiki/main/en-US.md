@@ -21,4 +21,4 @@ How many species were caught, wins and losses, the catch combo, and if the playe
 
 Write once that `true` is "Yes", and every placeholder follows. See [Change the text of a result](wiki:config#change-the-text-of-a-result).
 
-Every command, permission and setting is in the [documentation](wiki:home).
+Every command, permission and setting is in the [wiki](wiki:home).

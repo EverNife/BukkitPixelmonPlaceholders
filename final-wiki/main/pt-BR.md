@@ -21,4 +21,4 @@ Quantas espécies foram capturadas, vitórias e derrotas, o combo de captura, e 
 
 Escreva uma vez que `true` é "Sim", e todo placeholder segue. Veja [Mudar o texto de um resultado](wiki:config#mudar-o-texto-de-um-resultado).
 
-Todos os comandos, permissões e opções estão na [documentação](wiki:home).
+Todos os comandos, permissões e opções estão na [wiki](wiki:home).
